@@ -243,7 +243,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 /* ---------- loading screen: pale fog, the name in ink, a thin bar ---------- */
 #loading { background: #e3e6e1; }
 .ld-scene { display: none; }
-.ld-title { font-family: 'Josefin Sans', system-ui, sans-serif; font-weight: 300; font-size: 40px; letter-spacing: 12px; text-transform: uppercase;
+.ld-title { font-family: 'Josefin Sans', system-ui, sans-serif; font-weight: 300; font-size: 40px; letter-spacing: 12px; text-indent: 12px; text-transform: uppercase;   /* indent = trailing letter-spacing, so the glyphs centre over the bar */
   background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--ink); filter: none; text-shadow: none; }
 .ld-bar { height: 3px; border-radius: 0; background: rgba(35, 42, 44, 0.14); box-shadow: none; }
 .ld-bar span { border-radius: 0; background: var(--ink); box-shadow: none; }
