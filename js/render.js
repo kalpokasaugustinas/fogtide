@@ -5,10 +5,10 @@
 // map grid with marching squares + chaikin smoothing, so nothing looks pixelated at any size.
 // layers (display resolution, cached): under (shadow, lakes, cliff) -> top (ground, building scenes, owner
 // overlays, borders, rocks, trees; repainted when owners, buildings or the selection change)
-import { themes, fogTwirl } from './config.js?v=154';
-import * as structures from './structures.js?v=154';
-import { outline, loopsToPath, segBoxes } from './outline.js?v=154';
-import { mix, hash, vnoise, groundPixels, coastSteps, placeTrees, measureIsland } from './viewprep.js?v=154';
+import { themes, fogTwirl } from './config.js?v=155';
+import * as structures from './structures.js?v=155';
+import { outline, loopsToPath, segBoxes } from './outline.js?v=155';
+import { mix, hash, vnoise, groundPixels, coastSteps, placeTrees, measureIsland } from './viewprep.js?v=155';
 export { mix };
 
 export function hexToRgb(hex) {
@@ -278,6 +278,7 @@ export class MapView {
       // also shrink a bit (to 0.7x the grid fit) so it stays clear of the bottom build bar
       const fit = Math.floor(Math.min((r.width * 0.9) / bw, (r.height * 0.8) / (bh * this.tilt + pad * 0.6)));
       size = Math.max(50, Math.min(Math.floor(size * 1.8), Math.max(Math.floor(size * 0.7), fit)));
+      size = this.keepSize(size);
       // always: island centre -> container centre (the canvas centre is the grid centre), lifted by
       // 2.5% of the height because the bottom hud (build bar) is taller than the top one. before,
       // this only ran when the island was scaled up, so other maps sat off-centre
@@ -288,6 +289,7 @@ export class MapView {
       this.canvas.style.top = Math.round(shiftY) + 'px';
       this.canvas.style.flex = 'none';   // may be bigger than the container (centred overflow)
     }
+    else size = this.keepSize(size);
     // zoomed in (boost > 1): render sharper, boost x the screen's own density, so a phone at 2x zoom
     // gets 2x its pixels too; capped at ~4 M px per layer (~6 cached layers, several drawn each frame)
     const dpr = this.dprFor(size, this.boost ?? 1);
@@ -297,6 +299,13 @@ export class MapView {
     this.canvas.height = this.H;
     this.canvas.style.width = size + 'px';
     this.canvas.style.height = this.cssH + 'px';
+  }
+
+  // a size within 1% (min 2 px) of the built one keeps it: no rebuild, the canvas sits 1-2 px off.
+  // the fullscreen desktop window shrinks 1 px when it loses focus and grows back when it gets it,
+  // and each flip rebuilt every layer in one go (0.6-0.8 s with the menu map missing)
+  keepSize(size) {
+    return this.under && this.size && Math.abs(size - this.size) <= Math.max(2, this.size * 0.01) ? this.size : size;
   }
 
   // render density for css size `size` at zoom boost b, within the pixel budget, never below native
