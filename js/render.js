@@ -5,10 +5,10 @@
 // map grid with marching squares + chaikin smoothing, so nothing looks pixelated at any size.
 // layers (display resolution, cached): under (shadow, lakes, cliff) -> top (ground, building scenes, owner
 // overlays, borders, rocks, trees; repainted when owners, buildings or the selection change)
-import { themes, fogTwirl } from './config.js?v=156';
-import * as structures from './structures.js?v=156';
-import { outline, loopsToPath, segBoxes } from './outline.js?v=156';
-import { mix, hash, vnoise, groundPixels, coastSteps, placeTrees, measureIsland } from './viewprep.js?v=156';
+import { themes, fogTwirl } from './config.js?v=157';
+import * as structures from './structures.js?v=157';
+import { outline, loopsToPath, segBoxes } from './outline.js?v=157';
+import { mix, hash, vnoise, groundPixels, coastSteps, placeTrees, measureIsland } from './viewprep.js?v=157';
 export { mix };
 
 export function hexToRgb(hex) {
@@ -474,6 +474,18 @@ export class MapView {
     sx.translate(g * 0.015, ch + g * 0.05);
     sx.fillStyle = css(t.shadow, 0.16);
     sx.fill(this.outerP);
+    // fade the shadow out before the canvas edges: cut off there it drew a faint square edge
+    // against the fog, plain to see when the idle zoom-out shrinks the map over the fog layers
+    sx.filter = 'none';
+    sx.setTransform(1, 0, 0, 1, 0, 0);
+    sx.globalCompositeOperation = 'destination-in';
+    for (const [w, h, horiz] of [[sc.width, sc.height, true], [sc.width, sc.height, false]]) {
+      const gr = horiz ? sx.createLinearGradient(0, 0, w, 0) : sx.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.07, '#000'); gr.addColorStop(0.93, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      sx.fillStyle = gr;
+      sx.fillRect(0, 0, w, h);
+    }
+    sx.globalCompositeOperation = 'source-over';
     x.save();
     x.setTransform(1, 0, 0, 1, 0, 0);
     x.imageSmoothingEnabled = true;

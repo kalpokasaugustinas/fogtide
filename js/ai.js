@@ -4,8 +4,8 @@
 //                so a big empire doesn't act faster than a small one),
 //                grudge: extra value for player segments,
 //                allow: optional list of building types (balance tests) }
-import { rules, buildings, effects } from './config.js?v=156';
-import { hops } from './mapgen.js?v=156';
+import { rules, buildings, effects } from './config.js?v=157';
+import { hops } from './mapgen.js?v=157';
 
 export const personalities = {
   aggressive: { build: 0.25, risk: 1.15, actions: 2, grudge: 0.3 },
