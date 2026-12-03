@@ -552,3 +552,9 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 @keyframes yb-in { from { opacity: 0; clip-path: inset(50% 0 50% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
 @keyframes yb-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes yb-out { to { opacity: 0; } }
+
+/* campaign lost (main.js fogFlood): a darker copy of the turning fog closes over the island; the box
+   is still (it holds the mask with the hole on your keep), the fog inside turns like the original */
+.fog-flood { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+.fog-flood .fog-twirl { filter: brightness(0.5) saturate(0.7); opacity: 1; }
+#end.fog-lost { background: rgba(24, 29, 34, 0.55); backdrop-filter: none; }   /* campaign lost: keep the dark fog behind the card */

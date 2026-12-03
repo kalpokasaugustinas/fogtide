@@ -1,20 +1,20 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=162';
-import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=162';
-import { initAnalytics, track } from './analytics.js?v=162';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=162';
-import { Battle } from './battle.js?v=162';
-import { personalities } from './ai.js?v=162';
-import { Campaign } from './campaign.js?v=162';
-import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=162';
-import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets } from './idle.js?v=162';
-import { drawGeneral } from './generals.js?v=162';
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=162';
-import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=162';
-import { previewBuildings, capitalObelisk } from './structures.js?v=162';
-import { initTune, tuneChanges } from './tune.js?v=162';
-import { initFogNoise } from './fogui.js?v=162';
-import { outlineLoops } from './outline.js?v=162';
+import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=163';
+import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=163';
+import { initAnalytics, track } from './analytics.js?v=163';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=163';
+import { Battle } from './battle.js?v=163';
+import { personalities } from './ai.js?v=163';
+import { Campaign } from './campaign.js?v=163';
+import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=163';
+import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets } from './idle.js?v=163';
+import { drawGeneral } from './generals.js?v=163';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=163';
+import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=163';
+import { previewBuildings, capitalObelisk } from './structures.js?v=163';
+import { initTune, tuneChanges } from './tune.js?v=163';
+import { initFogNoise } from './fogui.js?v=163';
+import { outlineLoops } from './outline.js?v=163';
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
 const $ = (id) => document.getElementById(id);
@@ -61,6 +61,7 @@ const neutral = hexToRgb(neutralColor);
 
 // ---------- screens ----------
 function show(id) {
+  document.querySelector('.fog-flood')?.remove();   // campaign-lost flood (fogFlood)
   for (const s of document.querySelectorAll('.screen')) s.classList.toggle('hidden', s.id !== id);
   screen = id;
   setTrack(id === 'battle' ? 'battle' : 'menu');   // aphelion on menus, rotating war tracks in battle
@@ -270,6 +271,7 @@ const themeOf = (setup) => setup.theme ?? themeNames[setup.seed % themeNames.len
 // made = a battle already built by makeBattle (idle zoom-out: built and its map view set up in
 // slices behind the animation, so starting it here costs no frame)
 function startBattle(setup, m, rid = -1, made = null) {
+  document.querySelector('.fog-flood')?.remove();   // campaign-lost flood (fogFlood)
   lastStart = [setup, m, rid];
   battle = made ?? makeBattle(setup);
   const map = battle.map;
@@ -1108,6 +1110,7 @@ function showEnd(won, starsFor) {
   autoAdvance();   // full auto: the card moves on by itself
   $('end').classList.toggle('win', won);
   $('end').classList.toggle('lose', !won);
+  $('end').classList.remove('fog-lost');   // only the lost-campaign card adds it back (lossCard)
   if (won && starsFor) {
     const got = starsOf(starsFor);
     $('end-stars').innerHTML = got.map((on) => `<span class="${on ? 'on' : ''}">★</span>`).join('');
@@ -1878,6 +1881,59 @@ function floatText(text, at) {
   setTimeout(() => el.remove(), 1400);
 }
 
+// campaign lost (#119, like mockups/campaign-loss.html option C, with the game's own fog): the storm
+// darkens the fog around the island, then a darker copy of the live fog layer, turning in step with it,
+// closes over the island from the edges until only your old keep's light is left; the light goes out
+// and done() shows the card. click / any key skips. the flood stays under the card until a new screen
+let floodSkip = null;
+function fogFlood(done) {
+  const wrap = bv.canvas.parentElement, src = bv.twirl?.[0], cap = battle.factions[0].capitalSeg, box = bv.boxes[cap];
+  if (!src || !box) { done(); return; }
+  document.querySelector('.fog-flood')?.remove();
+  wrap.style.setProperty('--storm-in', '2.5s');
+  bv.setStorm(true);
+  // the keep on screen, in wrap px (the canvas may be shifted / scaled by the camera)
+  const cr = bv.canvas.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), k = cr.width / Math.max(1, bv.canvas.clientWidth);
+  const kx = cr.left - wr.left + bv.sx((box[0] + box[2] + 1) / 2) * k, ky = cr.top - wr.top + bv.sy((box[1] + box[3] + 1) / 2) * k;
+  const far = Math.hypot(Math.max(kx, wr.width - kx), Math.max(ky, wr.height - ky)) + 300;
+  // a still box holds the mask (the hole stays on the keep); the fog copy inside it turns like the original
+  const flood = document.createElement('div');
+  flood.className = 'fog-flood';
+  const fog = src.cloneNode();
+  fog.className = 'fog-twirl a';
+  fog.style.backgroundColor = 'rgb(38, 44, 52)';
+  flood.appendChild(fog);
+  const light = document.createElement('i');
+  light.className = 'zoom-halo';
+  const lw = Math.max(80, (box[2] - box[0] + 1) * bv.scale * k * 1.6);
+  Object.assign(light.style, { left: kx + 'px', top: ky + 'px', width: lw + 'px', height: lw * 0.8 + 'px', opacity: '0', transition: 'opacity 0.8s' });
+  wrap.append(light, flood);
+  const [a0] = src.getAnimations(), [a1] = fog.getAnimations();
+  if (a0 && a1) a1.currentTime = a0.currentTime;   // same turn as the live layer
+  const hole = (r) => { flood.style.webkitMaskImage = flood.style.maskImage = `radial-gradient(circle at ${kx}px ${ky}px, transparent ${Math.max(0, r)}px, #000 ${Math.max(0.1, r + 260)}px)`; };   // r <= -260: fully closed
+  hole(far);
+  let finished = false, raf = 0;
+  const finish = () => {
+    if (finished) return;
+    finished = true; cancelAnimationFrame(raf); floodSkip = null;
+    removeEventListener('pointerdown', finish, true); removeEventListener('keydown', finish, true);
+    hole(-300); light.remove();
+    done();
+  };
+  floodSkip = finish;
+  addEventListener('pointerdown', finish, true); addEventListener('keydown', finish, true);
+  requestAnimationFrame(() => { light.style.opacity = '1'; });
+  const t0 = performance.now(), close = 3800, dark = 900;
+  const tick = (now) => {
+    const t = now - t0, q = Math.min(1, t / close), e = q * q * (3 - 2 * q);   // ease in-out
+    hole(far - e * (far - 30));
+    if (t > close) light.style.opacity = '0';
+    if (t > close + 300) hole(30 - ((t - close - 300) / dark) * 330);
+    if (t < close + 300 + dark) raf = requestAnimationFrame(tick); else finish();
+  };
+  raf = requestAnimationFrame(tick);
+}
+
 // year won (campaign): a dark ink band across the middle, like a line in a chronicle: the title,
 // then the loot items one by one (mockups/year-loot.html, option C). it fades before the zoom-out
 function yearBand(title, items, note = '') {
@@ -1932,6 +1988,10 @@ function endIdleStage(won) {
   trackIdleRun(run);
   track(`campaign-lost-${n}`);
   idleTideCard = true;   // the button opens the new campaign's screen
+  fogFlood(() => lossCard(n, run));
+}
+// the campaign-lost card (after the fog flood)
+function lossCard(n, run) {
   $('end-title').textContent = 'The Fog wins';
   $('end-stats').innerHTML = `<p class="next-up">Your army falls in year <b>${n}</b>. The Fog takes the land and the campaign is lost.</p>`
     + `<div class="score-box"><div class="score-total">🌫️ <b>${fmtBig(run.fogs)}</b> Wisp this campaign · <b>${idle.mist}</b> 💠 Mist kept</div></div>`
@@ -1944,6 +2004,7 @@ function endIdleStage(won) {
   $('end-continue').classList.remove('hidden');
   withdrawLook();
   showEnd(false, null);
+  $('end').classList.add('fog-lost');   // dark backdrop: the Fog has the land (pc.css)
   setTrack('defeat');
 }
 
@@ -2473,7 +2534,7 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 const introKey = 'fogtide.introSeen';
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=162').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
+  return import('./intro.js?v=163').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
 }
 $('m-intro').onclick = playIntro;
 {
@@ -3171,6 +3232,6 @@ renderMenuStats();
 // ?tune=1: live balance sliders; restart replays the current battle with the tuned values
 initTune(() => { if (lastStart && screen === 'battle') startBattle(...lastStart); });
 
-window.__fl = { get zooming() { return zooming; }, get menuView() { return mv; }, finishCampaign: () => { clearIdleBattle(); const r = idle.endCampaign(); idle.save(); return r; }, saveIdleBattle, lightObelisks, get cmap() { return cmap; }, cmapGo, testWin, cheats, applyCheats, tuneChanges, fogRise: () => fogRise($('idle-shop-btn')), setSpeed, skipCountdown: () => { countdown = 0; goFlash = 0; }, setCam, get nextMap() { return nextMap; }, get mapWorkerInfo() { return { failed: mapWorkerFailed, live: !!mapWorker, jobs: [...mapJobs.keys()] }; }, get tutor() { return tutor; }, endTutor, nextTutor, campaign, startSkirmish, startBattle, startExpedition, get expedition() { return expedition; }, startIdle, get idle() { return idle; }, get nextPrep() { return nextPrep; }, buyUpgrade, get battle() { return battle; }, get view() { return bv; }, cview: cv, audioState, audioFiles };
+window.__fl = { get zooming() { return zooming; }, skipFlood: () => floodSkip?.(), get menuView() { return mv; }, finishCampaign: () => { clearIdleBattle(); const r = idle.endCampaign(); idle.save(); return r; }, saveIdleBattle, lightObelisks, get cmap() { return cmap; }, cmapGo, testWin, cheats, applyCheats, tuneChanges, fogRise: () => fogRise($('idle-shop-btn')), setSpeed, skipCountdown: () => { countdown = 0; goFlash = 0; }, setCam, get nextMap() { return nextMap; }, get mapWorkerInfo() { return { failed: mapWorkerFailed, live: !!mapWorker, jobs: [...mapJobs.keys()] }; }, get tutor() { return tutor; }, endTutor, nextTutor, campaign, startSkirmish, startBattle, startExpedition, get expedition() { return expedition; }, startIdle, get idle() { return idle; }, get nextPrep() { return nextPrep; }, buyUpgrade, get battle() { return battle; }, get view() { return bv; }, cview: cv, audioState, audioFiles };
 initAnalytics();
 initOffline();

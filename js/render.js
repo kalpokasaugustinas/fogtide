@@ -5,10 +5,10 @@
 // map grid with marching squares + chaikin smoothing, so nothing looks pixelated at any size.
 // layers (display resolution, cached): under (shadow, lakes, cliff) -> top (ground, building scenes, owner
 // overlays, borders, rocks, trees; repainted when owners, buildings or the selection change)
-import { themes, fogTwirl } from './config.js?v=162';
-import * as structures from './structures.js?v=162';
-import { outline, loopsToPath, segBoxes } from './outline.js?v=162';
-import { mix, hash, vnoise, groundPixels, coastSteps, placeTrees, measureIsland } from './viewprep.js?v=162';
+import { themes, fogTwirl } from './config.js?v=163';
+import * as structures from './structures.js?v=163';
+import { outline, loopsToPath, segBoxes } from './outline.js?v=163';
+import { mix, hash, vnoise, groundPixels, coastSteps, placeTrees, measureIsland } from './viewprep.js?v=163';
 export { mix };
 
 export function hexToRgb(hex) {

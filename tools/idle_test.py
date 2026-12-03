@@ -186,6 +186,10 @@ try:
               const b = __fl.battle; for (const s of b.segs) if (s.owner === 0) s.owner = 1;
               b.armies = b.armies.filter((a) => a.owner !== 0); b.version++; b.updateGrowth(); b.step(0.1); })()""")
             page.wait_for_timeout(1500)
+            flood = page.evaluate("!!document.querySelector('.fog-flood')")
+            check(flood, f"{name}: the Fog floods the island before the loss card")
+            page.evaluate("__fl.skipFlood()")
+            page.wait_for_timeout(800)
             title = page.text_content("#end-title")
             r = page.evaluate("(() => { const id = __fl.idle; return { campaign: id.campaign, fogs: id.fogs, atk: id.lvl('atk'), blades: id.lvl('mistblades'), warlord: id.gens.warlord, stage: id.stage, cleared: id.cleared }; })()")
             check(title == "The Fog wins" and r["campaign"] == 2 and r["fogs"] == 0 and r["atk"] == 0 and r["blades"] == 1 and r["warlord"] == 1 and r["stage"] == 1 and r["cleared"] == 0, f"{name}: a lost stage loses the campaign, Mist side kept ({title}, {r})")
