@@ -12,9 +12,9 @@
 //     and Fog climb to K, M, B... while the battles stay the same size
 //   - enemy strength: bots attack, defend and grow stronger every stage, so upgrades are needed to
 //     keep going. upgrades never make enemies stronger
-import { personalities, pickBuilding } from './ai.js?v=155';
-import { rng, hops } from './mapgen.js?v=155';
-import { effects, rules } from './config.js?v=155';
+import { personalities, pickBuilding } from './ai.js?v=156';
+import { rng, hops } from './mapgen.js?v=156';
+import { effects, rules } from './config.js?v=156';
 
 export const idleCfg = {
   display: 1.45,      // shown numbers (troops, Fog) grow x1.45 per stage
@@ -45,8 +45,7 @@ export const idleCfg = {
   quietEnd: 0,        // (old quiet rule, off in the campaign: faith fade ends stalled stages instead)
   faithFade: 0.01,    // a Fogbound tile with dry land loses 1% of its foglets per game second
   years: 33,          // a campaign lasts 33 years before the Fog Tide; 1 year = 1 minute of game time
-  firstYear: 1,       // the game starts in year 1; the year count never stops (the next campaign
-                      // starts the year the last one ended), so it reads as total time played
+  firstYear: 1,       // every campaign starts in year 1 (the Fog Tide comes in year 1 + years)
   legacyGrow: 1.3,    // Legacy (Mist) prices x1.3 per level (x1.4 left campaigns 2+ barely ahead of campaign 1)
   vetStep: 0.015,     // veterans: your armies lose 1.5% fewer foglets in fights per level (sim 2026-11-16: 3% made campaigns 2-4 run ~5 stages long)
   thornStep: 0.015,   // stoneskin: attackers lose 1.5% more foglets at your tiles per level
@@ -262,9 +261,9 @@ export class Idle {
     this.levels = Object.fromEntries(Object.entries(old).filter(([id]) => upgradeById[id]));
     // older saves (endless idle): stages already reached count as cleared (no second Mist for them)
     if (data.cleared === undefined) this.cleared = Math.max(0, (this.best || 1) - 1);
-    // older saves counted from year 1147 with 82-133 year gaps between campaigns: restart the count
-    // at year 1 (the play time before can't be rebuilt from the save)
-    if (this.year0 >= 1000) this.year0 = idleCfg.firstYear;
+    // older saves carried the year on between campaigns (or counted from 1147): every campaign
+    // starts in year 1 now, the clock keeps how far this one got
+    this.year0 = idleCfg.firstYear;
   }
 
   static load() {
@@ -637,8 +636,8 @@ export class Idle {
   // unlocked generals and their seats). the next campaign starts at the head start stage.
   // returns the summary for the end card
   endCampaign() {
-    // the year count goes on: the next campaign starts in the year this one ended (time played)
-    const next = this.year;
+    // every campaign starts in year 1
+    const next = idleCfg.firstYear;
     const out = { campaign: this.campaign, reached: this.stage, cleared: this.cleared, fogs: this.runFogs, secs: this.runTime, mist: this.mist, tide: this.tideYear, next };
     this.levels = Object.fromEntries(Object.entries(this.levels).filter(([id]) => isLegacy(id)));
     for (const id of Object.keys(this.gens)) this.gens[id] = 1;

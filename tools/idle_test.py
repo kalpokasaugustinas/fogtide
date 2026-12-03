@@ -203,9 +203,9 @@ try:
             page.wait_for_timeout(2500)
             tide = page.evaluate("({ title: document.querySelector('#end-title').textContent, c: __fl.idle.campaign, clock: __fl.idle.clock })")
             check(tide["title"] == "The Fog Tide" and tide["c"] == 4 and tide["clock"] == 0, f"{name}: the clock runs out -> Fog Tide, next campaign ({tide})")
-            # the year count never stops: the next campaign starts in the year the last one ended
-            y1 = page.evaluate("__fl.idle.year0")
-            check(y1 == y0 + 33, f"{name}: the next campaign goes on from the year the last ended ({y0} -> {y1})")
+            # every campaign starts in year 1
+            y1 = page.evaluate("[__fl.idle.year0, __fl.idle.year]")
+            check(y1 == [1, 1], f"{name}: the next campaign starts in year 1 ({y0} -> {y1})")
             # exact battle save: play a little, withdraw, reload, continue -> same tiles, buildings, time
             page.evaluate("__fl.startIdle(false)")
             page.wait_for_timeout(800)
