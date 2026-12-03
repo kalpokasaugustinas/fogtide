@@ -12,9 +12,9 @@
 //     and Fog climb to K, M, B... while the battles stay the same size
 //   - enemy strength: bots attack, defend and grow stronger every stage, so upgrades are needed to
 //     keep going. upgrades never make enemies stronger
-import { personalities, pickBuilding } from './ai.js?v=159';
-import { rng, hops } from './mapgen.js?v=159';
-import { effects, rules } from './config.js?v=159';
+import { personalities, pickBuilding } from './ai.js?v=160';
+import { rng, hops } from './mapgen.js?v=160';
+import { effects, rules } from './config.js?v=160';
 
 export const idleCfg = {
   display: 1.45,      // shown numbers (troops, Fog) grow x1.45 per stage
@@ -35,7 +35,7 @@ export const idleCfg = {
   startTroops: 10,    // capital troops at the start of a stage (+ the camp upgrade)
   archerRate: 0.15,   // archers: sim foglets killed per second per level, per enemy tile next door
   botArchersEvery: 6, // idle bots get one archer level every 6 stages (max 5)
-  wellRate: 0.04,     // fog wells: sim-foglet Fog per owned tile per game second per level
+  wellRate: 0.0015,   // wisp wells: 0.15% of the foglets on your tiles as Wisp per game second per level (x display scale). was 0.04 per tile held = 1-11% of income; now ~17-19% at level 3-4, ~66% at 5 (sim 2026-12-03, 3 careers x 3 campaigns: tops 5.7/6.7/12.7 vs 5.7/7/10; 0.003 pushed campaign 3 to ~16)
   autoEvery: 1,       // auto-battle checks your tiles every game second
   // auto-attack: a tile is also ready after waiting this long (game s, by level 1-5) without being
   // full. tiles fill in 50-90 s at x1 growth (stages 1-9), longer than a whole stage, so a fullness
@@ -69,6 +69,8 @@ export function stageSpec(n) {
     archers: Math.min(5, Math.floor(n / idleCfg.botArchersEvery)),   // bots' archer level
   };
 }
+// foglets on side 0's tiles (sim units), the top bar's Foglets count: what wisp wells pay on
+export const heldFoglets = (b) => { let n = 0; for (const q of b.segs) if (q.owner === 0) n += q.troops; return n; };
 export const displayScale = (n) => idleCfg.display ** (n - 1);
 export const enemyPower = (n) => idleCfg.enemyBase * idleCfg.enemyAtk ** (n - 1);
 const enemyGrowthAt = (n) => idleCfg.enemyGrowthBase * idleCfg.enemyGrowth ** (n - 1);
@@ -126,7 +128,7 @@ export const upgrades = [
   // fog: harvest, then the wells path and the hunters path
   // (scavengers -> bounty -> mist seeker); fog drift sits between them, then mistborn
   { id: 'fog', branch: 'fog', ring: 0, off: 0, icon: '🧺', name: 'Wisp harvest', base: 80, grow: 2.3, value: (l) => 1.05 ** l, text: (v) => `Wisp ${pctUp(v)}` },
-  { id: 'wells', branch: 'fog', ring: 1, off: -20, needs: [['fog', 2]], icon: '⛲', name: 'Wisp wells', base: 300, grow: 2.4, max: 5, value: (l) => idleCfg.wellRate * l, text: (v, sc) => (v ? `${fmtRate(v * sc)} Wisp/s per tile held` : 'tiles you hold make Wisp') },
+  { id: 'wells', branch: 'fog', ring: 1, off: -20, needs: [['fog', 2]], icon: '⛲', name: 'Wisp wells', base: 300, grow: 2.4, max: 5, value: (l) => idleCfg.wellRate * l, text: (v) => (v ? `${+(v * 100).toFixed(3)}% of your foglets as Wisp per second` : 'your foglets make Wisp') },
   { id: 'scavengers', branch: 'fog', ring: 1, off: 20, needs: [['fog', 2]], icon: '🦅', name: 'Scavengers', base: 900, grow: 2.3, max: 5, value: (l) => 1 + 0.02 * l, text: (v) => `Wisp from beaten foglets ${pctUp(v)}` },
   { id: 'bounty', branch: 'fog', ring: 2, off: 22, needs: [['scavengers', 2]], icon: '🏆', name: 'Bounty', base: 2700, grow: 2.5, max: 4, value: (l) => 1 + 0.05 * l, text: (v) => `year won bonus ${pctUp(v)}` },
   { id: 'mistseeker', branch: 'fog', ring: 3, off: 26, needs: [['bounty', 1]], icon: '🔮', name: 'Mist seeker', base: 9000, grow: 2.8, max: 3, value: (l) => 1 + 0.25 * l, text: (v) => `bosses drop ${pctUp(v)} Mist` },
@@ -374,8 +376,8 @@ export class Idle {
   fogsFor(killed) { return (killed * idleCfg.fogPerKill * this.scale * this.fogMult * this.killMult * (stageSpec(this.stage).ghost ? 2 : 1)) / enemyGrowthAt(this.stage); }
   // scavengers: more Fog per beaten foglet
   get killMult() { return this.val('scavengers'); }
-  // fog wells: Fog for holding tiles over dt game seconds
-  wellFogs(tiles, dt) { return this.val('wells') * this.val('mistgarden') * tiles * dt * this.scale * this.fogMult; }
+  // wisp wells: Wisp over dt game seconds for the foglets (sim units) standing on your tiles
+  wellFogs(foglets, dt) { return this.val('wells') * this.val('mistgarden') * foglets * dt * this.scale * this.fogMult; }
   clearFogs() { return idleCfg.clearBonus * this.stage * this.scale * this.fogMult * this.val('bounty') * (stageSpec(this.stage).boss ? 3 : 1); }
 
   earn(f) { this.fogs += f; this.total += f; this.runFogs += f; }

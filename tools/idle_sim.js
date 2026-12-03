@@ -55,15 +55,15 @@ export function career({ maxCampaigns = 5, years = null, stageCap = 900, seed = 
       const map = generateMap({ seed: setup.seed, cells: setup.cells, grid: rules.grid, shape: setup.shape, obstacles: true, detail: setup.detail, stamp });
       const b = new Battle(map, setup);
       brain(idle, b.factions[0]);
-      let killed = 0, fogs = 0, t = 0, shopT = 5;
+      let killed = 0, fogs = 0, wells = 0, t = 0, shopT = 5;
       while (b.state === 'running' && t < stageCap && clock + t < years * 60) {
         b.step(rules.step);
         idle.autoTick(b, rules.step);
         t += rules.step;
         const f = idle.fogsFor(b.stats.killed - killed);
         killed = b.stats.killed;
-        const w = idle.wellFogs(b.segs.filter((x) => x.owner === 0).length, rules.step);   // wisp wells
-        idle.earn(f + w); fogs += f + w;
+        const w = idle.wellFogs(idleMod.heldFoglets(b), rules.step);   // wisp wells
+        idle.earn(f + w); fogs += f + w; wells += w;
         if ((shopT -= rules.step) <= 0) {
           shopT = 5;
           if (shop(idle)) { b.factions[0].mods = idle.mods(); b.updateGrowth(); brain(idle, b.factions[0]); }
@@ -71,7 +71,7 @@ export function career({ maxCampaigns = 5, years = null, stageCap = 900, seed = 
       }
       clock += t;
       const won = b.state === 'won', timeUp = clock >= years * 60 && b.state === 'running';
-      const row = { campaign: c, stage: idle.stage, won, timeout: b.state === 'running' && !timeUp, timeUp, game: Math.round(t), clock: Math.round(clock), fogs: Math.round(fogs), levels: Object.values(idle.levels).reduce((a, x) => a + x, 0) };
+      const row = { campaign: c, stage: idle.stage, won, timeout: b.state === 'running' && !timeUp, timeUp, game: Math.round(t), clock: Math.round(clock), fogs: Math.round(fogs), wells: Math.round(wells), wellLv: idle.lvl('wells'), levels: Object.values(idle.levels).reduce((a, x) => a + x, 0) };
       if (won) {
         const w = idle.win(t / rules.timeScale);
         row.bonus = Math.round(w.bonus);
