@@ -1,20 +1,20 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=160';
-import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=160';
-import { initAnalytics, track } from './analytics.js?v=160';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=160';
-import { Battle } from './battle.js?v=160';
-import { personalities } from './ai.js?v=160';
-import { Campaign } from './campaign.js?v=160';
-import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=160';
-import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets } from './idle.js?v=160';
-import { drawGeneral } from './generals.js?v=160';
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=160';
-import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=160';
-import { previewBuildings, capitalObelisk } from './structures.js?v=160';
-import { initTune, tuneChanges } from './tune.js?v=160';
-import { initFogNoise } from './fogui.js?v=160';
-import { outlineLoops } from './outline.js?v=160';
+import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=161';
+import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=161';
+import { initAnalytics, track } from './analytics.js?v=161';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=161';
+import { Battle } from './battle.js?v=161';
+import { personalities } from './ai.js?v=161';
+import { Campaign } from './campaign.js?v=161';
+import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=161';
+import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets } from './idle.js?v=161';
+import { drawGeneral } from './generals.js?v=161';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=161';
+import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=161';
+import { previewBuildings, capitalObelisk } from './structures.js?v=161';
+import { initTune, tuneChanges } from './tune.js?v=161';
+import { initFogNoise } from './fogui.js?v=161';
+import { outlineLoops } from './outline.js?v=161';
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
 const $ = (id) => document.getElementById(id);
@@ -2457,7 +2457,7 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 const introKey = 'fogtide.introSeen';
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=160').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
+  return import('./intro.js?v=161').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
 }
 $('m-intro').onclick = playIntro;
 {

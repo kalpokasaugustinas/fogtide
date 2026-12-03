@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fogtide: the Fog takes the world (campaign lost)</title>
+<style>
+  /* mockup shell: top bar with one button per option, a 1280x720 frame scaled to fit any screen
+     (pc or phone) without widening the page. each option plays its sequence in #lay. sample data only */
+  @font-face { font-family: 'Josefin Sans'; font-weight: 300 700; src: url(../fonts/josefin-sans.woff2) format('woff2'); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #101417; font-family: system-ui, sans-serif; }
+  .top { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 12px; background: #161c20; color: #ddd; }
+  .top button { font: inherit; padding: 6px 12px; border: 1px solid #3a454b; border-radius: 6px; background: #20282d; color: #ddd; cursor: pointer; }
+  .top button.on { background: #e6e1d3; color: #161c20; }
+  .top small { flex-basis: 100%; color: #9aa6ab; }
+  .stage { position: fixed; left: 0; right: 0; bottom: 0; top: var(--bar, 60px); }
+  .frame { position: absolute; width: 1280px; height: 720px; left: 50%; top: 50%; transform-origin: 0 0; overflow: hidden; background: #a8b4bc; }
+  #lay { position: absolute; inset: 0; font-family: 'Josefin Sans', system-ui, sans-serif; color: #232a2c; }
+
+  /* the battle (screenshot) and its fog-taken copy, revealed through a mask that js grows */
+  .world { position: absolute; inset: 0; transform-origin: 803px 430px; }
+  .shot { position: absolute; inset: 0; background: url(img/loss-bg.jpg) center / cover; }
+  .grey { filter: grayscale(1) brightness(0.72) contrast(0.95) sepia(0.15) hue-rotate(170deg); }
+  .light { position: absolute; width: 240px; height: 190px; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(255, 226, 140, 0.9), rgba(255, 214, 100, 0.35) 60%, rgba(255, 214, 100, 0)); transition: opacity 1.2s, transform 1.2s; }
+  .light.out { opacity: 0; transform: translate(-50%, -50%) scale(0.3); }
+  /* fog banks rolling in from the edges (A) */
+  .bank { position: absolute; width: 900px; height: 900px; border-radius: 50%; filter: blur(40px);
+    background: radial-gradient(closest-side, rgba(200, 207, 212, 0.95), rgba(185, 194, 200, 0.75) 55%, rgba(185, 194, 200, 0)); transition: transform 4s cubic-bezier(.4, 0, .2, 1); }
+  /* other islands of the world, seen when the camera pulls back (B) */
+  .isle { position: absolute; width: 1280px; height: 720px; transform-origin: 0 0; background: url(img/loss-bg.jpg) center / cover;
+    -webkit-mask-image: radial-gradient(ellipse 22% 36% at 50% 47%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 22% 36% at 50% 47%, #000 70%, transparent 100%); }
+  .tide { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 2s;
+    background: radial-gradient(circle at 50% 47%, rgba(20, 26, 30, 0) 28%, rgba(20, 26, 30, 0.6) 70%, rgba(12, 16, 18, 0.9)); }
+  /* ink flood (C): a dark sheet with a ragged hole around your keep that closes */
+  .ink { position: absolute; inset: -60px; background: #141a1d; filter: url(#ragged); }
+  canvas { position: absolute; inset: 0; pointer-events: none; }
+
+  /* end text and card, the same for every option */
+  .end { position: absolute; left: 0; right: 0; top: 230px; text-align: center; color: #eceee8; opacity: 0; transition: opacity 1.2s; }
+  .end.on { opacity: 1; }
+  .end h2 { margin: 0; font-weight: 300; letter-spacing: 20px; text-transform: uppercase; font-size: 46px; text-shadow: 0 2px 20px rgba(0,0,0,0.5); }
+  .end p { margin: 14px 0 0; font-size: 17px; letter-spacing: 2px; color: #c5ccce; }
+  .end .stats { margin-top: 22px; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: #9aa4a7; }
+  .end button { margin-top: 30px; padding: 12px 30px; font: 600 15px 'Josefin Sans', sans-serif; letter-spacing: 4px; text-transform: uppercase; border: 1px solid #c5ccce; border-radius: 24px; background: transparent; color: #eceee8; cursor: pointer; }
+  .shade { position: absolute; inset: 0; background: rgba(14, 18, 20, 0); transition: background 1.5s; }
+  .shade.on { background: rgba(14, 18, 20, 0.55); }
+  .replay { position: absolute; right: 16px; bottom: 16px; padding: 8px 16px; font: 600 13px 'Josefin Sans', sans-serif; letter-spacing: 2px; text-transform: uppercase; border: 0; border-radius: 16px; background: #e6e8e3; color: #232a2c; cursor: pointer; z-index: 3; }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- ragged, slowly boiling edge for the ink flood (option C) -->
+    <filter id="ragged" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence id="turb" type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="4"/>
+      <feDisplacementMap in="SourceGraphic" scale="90" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+  <div class="top" id="bar">
+    <b>Campaign lost: the Fog takes the world (#119)</b>
+    <button data-v="a" class="on">A · Fog swallows the island</button>
+    <button data-v="b">B · Foglet flood, world view</button>
+    <button data-v="c">C · Ink tide</button>
+    <small>Plays after your last tile falls, before the Fog Tide card (~6 s, skippable in the game with a click). Press Replay to watch again. Sample screenshot: year 7, your keep on the right.</small>
+  </div>
+  <div class="stage" id="stage"><div class="frame" id="frame"><div id="lay"></div></div></div>
+<script type="module">
+  // scale the 1280x720 frame to the space under the top bar
+  const frame = document.getElementById('frame'), stage = document.getElementById('stage'), bar = document.getElementById('bar'), lay = document.getElementById('lay');
+  function fit() {
+    document.documentElement.style.setProperty('--bar', bar.offsetHeight + 'px');
+    const s = Math.min(stage.clientWidth / 1280, stage.clientHeight / 720);
+    frame.style.transform = `scale(${s}) translate(-50%, -50%)`;
+  }
+  addEventListener('resize', fit); fit();
+
+  // places on the screenshot: your keep, the two Fogbound strongholds
+  const home = { x: 803, y: 430 }, foes = [{ x: 492, y: 216 }, { x: 683, y: 545 }];
+  let timers = [], raf = 0;
+  const later = (ms, f) => timers.push(setTimeout(f, ms));
+  const el = (html, parent = lay) => { const t = document.createElement('div'); t.innerHTML = html.trim(); const n = t.firstChild; parent.appendChild(n); return n; };
+  // animate f(k) for k 0..1 over ms with ease-in-out
+  const tween = (ms, f, done) => { const t0 = performance.now(); const step = (t) => { const k = Math.min(1, (t - t0) / ms); f(k * k * (3 - 2 * k)); if (k < 1) raf = requestAnimationFrame(step); else done?.(); }; raf = requestAnimationFrame(step); };
+  // grey copy of the battle shown inside growing circles around each point (mask radii in px)
+  function setGreyMask(node, pts, r) {
+    const m = pts.map((p) => `radial-gradient(circle at ${p.x}px ${p.y}px, #000 ${Math.max(0, r - 90)}px, transparent ${r}px)`).join(',');
+    node.style.webkitMaskImage = node.style.maskImage = m;
+  }
+  // the end text over a darkened screen
+  function endCard(line) {
+    el('<div class="shade"></div>');
+    const e = el(`<div class="end"><h2>The Fog wins</h2><p>${line}</p><div class="stats">6 years won · 4 obelisks lit · 9 Mist kept</div><button>Begin year 1</button></div>`);
+    requestAnimationFrame(() => { lay.querySelector('.shade').classList.add('on'); e.classList.add('on'); });
+  }
+  // a fog-grey foglet: round body, two pale eyes (the game's foglet shape, simplified)
+  function foglet(x, ctx, y, s, t) {
+    const hop = Math.abs(Math.sin(t * 9 + x)) * 3 * s;
+    ctx.fillStyle = '#5d676c'; ctx.beginPath(); ctx.ellipse(x, y - hop, 6 * s, 7 * s, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#dfe6e8'; ctx.beginPath(); ctx.arc(x - 2.2 * s, y - hop - 1.5 * s, 1.3 * s, 0, 7); ctx.arc(x + 2.2 * s, y - hop - 1.5 * s, 1.3 * s, 0, 7); ctx.fill();
+  }
+
+  const views = {
+    // A: the grey creeps out from the Fogbound keeps, fog banks roll in, your light goes out
+    a() {
+      const w = el('<div class="world"><div class="shot"></div><div class="shot grey"></div></div>'), grey = w.lastChild;
+      const light = el(`<div class="light" style="left:${home.x}px;top:${home.y}px"></div>`, w);
+      setGreyMask(grey, foes, 0);
+      const banks = [[-700, -300, 1, 1], [1100, -400, -1, 1], [-600, 500, 1, -1], [1050, 450, -1, -1]].map(([x, y, dx, dy]) => {
+        const b = el(`<div class="bank" style="left:${x}px;top:${y}px"></div>`, w); return { b, dx, dy };
+      });
+      later(200, () => tween(3600, (k) => setGreyMask(grey, foes, 40 + k * 820)));
+      later(400, () => banks.forEach(({ b, dx, dy }) => { b.style.transform = `translate(${dx * 330}px, ${dy * 200}px)`; }));
+      later(2900, () => light.classList.add('out'));
+      later(4300, () => endCard('Year 7. The last light went out, and the Fog Tide swallowed everything.'));
+    },
+    // B: Fogbound foglets pour over every tile, then the camera pulls back over a grey world
+    b() {
+      const w = el('<div class="world"><div class="shot"></div><div class="shot grey"></div></div>'), grey = w.lastChild;
+      const light = el(`<div class="light" style="left:${home.x}px;top:${home.y}px"></div>`, w);
+      const cv = el('<canvas width="1280" height="720"></canvas>', w), ctx = cv.getContext('2d');
+      // a crowd marching from the keeps toward random points on the island; each leaves grey behind
+      const crowd = [], trail = [];
+      for (let i = 0; i < 160; i++) {
+        const f = foes[i % 2], a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 330;
+        crowd.push({ x: f.x, y: f.y, tx: Math.min(930, Math.max(360, f.x + Math.cos(a) * d * 1.2)), ty: Math.min(600, Math.max(90, f.y + Math.sin(a) * d * 0.8)), at: Math.random() * 1.6, sp: 0.5 + Math.random() * 0.5 });
+      }
+      crowd.push({ x: foes[0].x, y: foes[0].y, tx: home.x, ty: home.y, at: 1.2, sp: 0.6 });   // and someone takes your keep
+      const t0 = performance.now();
+      const step = (t) => {
+        const s = (t - t0) / 1000;
+        ctx.clearRect(0, 0, 1280, 720);
+        for (const c of crowd) {
+          const k = Math.max(0, Math.min(1, (s - c.at) * c.sp / 1.4));
+          const x = c.x + (c.tx - c.x) * k, y = c.y + (c.ty - c.y) * k;
+          if (k > 0) { foglet(x, ctx, y, 1.3, s); if (Math.random() < 0.08) trail.push({ x, y }); }
+        }
+        setGreyMask(grey, [...foes, ...trail.slice(-60)], Math.min(260, 60 + s * 70));
+        if (s > 3.8) light.classList.add('out');
+        if (s < 4.6) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+      // pull back: the island shrinks into a ring of other grey islands under a dark tide
+      later(4600, () => {
+        const ring = [[-80, -120], [520, -160], [960, -60], [-180, 300], [1000, 360], [120, 560], [640, 600]];
+        const back = el('<div style="position:absolute;inset:0;z-index:-1"></div>', lay);
+        lay.insertBefore(back, lay.firstChild);
+        for (const [x, y] of ring) el(`<div class="isle grey" style="left:${x}px;top:${y}px;transform:scale(0.32)"></div>`, back);
+        grey.style.webkitMaskImage = grey.style.maskImage = 'none';
+        cv.remove();
+        w.style.transformOrigin = '640px 340px';   // pull back around the island's centre
+        w.style.transition = 'transform 2.2s cubic-bezier(.4, 0, .2, 1)';
+        w.style.webkitMaskImage = w.style.maskImage = 'radial-gradient(ellipse 24% 38% at 50% 47%, #000 70%, transparent 100%)';
+        w.style.transform = 'scale(0.42)';
+        const tide = el('<div class="tide"></div>');
+        requestAnimationFrame(() => { tide.style.opacity = '1'; });
+      });
+      later(6600, () => endCard('Year 7. The Fog took every island. In time a new light will be found.'));
+    },
+    // C: ink floods in from the edges with a boiling edge until only your keep's light is left
+    c() {
+      const w = el('<div class="world"><div class="shot"></div></div>');
+      const light = el(`<div class="light" style="left:${home.x}px;top:${home.y}px"></div>`, w);
+      const ink = el('<div class="ink"></div>');
+      const hole = (r) => { const m = `radial-gradient(circle at ${home.x + 60}px ${home.y + 60}px, transparent ${r}px, #000 ${r + 70}px)`; ink.style.webkitMaskImage = ink.style.maskImage = m; };
+      hole(1100);
+      const turb = document.getElementById('turb'), t0 = performance.now();
+      const boil = (t) => { turb.setAttribute('baseFrequency', String(0.012 + Math.sin((t - t0) / 900) * 0.002)); if (lay.contains(ink)) requestAnimationFrame(boil); };
+      requestAnimationFrame(boil);
+      later(200, () => tween(3800, (k) => hole(1100 - k * 1010)));
+      later(4100, () => tween(900, (k) => hole(90 - k * 120), () => light.classList.add('out')));
+      later(5300, () => endCard('Year 7. Ink and fog over every island. The chronicle closes here.'));
+    },
+  };
+  let cur = 'a';
+  function show(v) {
+    cur = v;
+    timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf);
+    document.querySelectorAll('.top button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+    lay.innerHTML = '';
+    views[v]();
+    el('<button class="replay">Replay</button>').onclick = () => show(cur);
+    fit();
+  }
+  bar.addEventListener('click', (e) => { if (e.target.dataset.v) show(e.target.dataset.v); });
+  show(new URLSearchParams(location.search).get('v') || 'a');  // ?v=b opens an option directly (for screenshots)
+</script>
+</body>
+</html>
