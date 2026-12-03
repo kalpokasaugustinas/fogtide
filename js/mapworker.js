@@ -1,10 +1,10 @@
 // map generation off the main thread: the conquest pre-builds the next stage's map in here while
 // the perk card is up (main.js preloadMap), so the next stage starts without a pause
-import { generateMap, spreadStarts, equalizeStarts, rng } from './mapgen.js?v=158';
-import { mapOutlines } from './outline.js?v=158';
-import { groundPixels, coastSteps, placeTrees, measureIsland } from './viewprep.js?v=158';
-import { themes } from './config.js?v=158';
-import { paintInWorker } from './render.js?v=158';
+import { generateMap, spreadStarts, equalizeStarts, rng } from './mapgen.js?v=159';
+import { mapOutlines } from './outline.js?v=159';
+import { groundPixels, coastSteps, placeTrees, measureIsland } from './viewprep.js?v=159';
+import { themes } from './config.js?v=159';
+import { paintInWorker } from './render.js?v=159';
 
 // the last few maps sent, by key: a paint job (below) draws the view of one of them
 const maps = new Map();

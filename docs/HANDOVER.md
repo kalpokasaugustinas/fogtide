@@ -41,6 +41,7 @@ Read before changing code. Update in the same commit as the change. Full code ma
 - Intro (build 151): plays once on first launch (`fogtide.introSeen`) and from the menu (Watch intro). Web shows a Begin card first (sound needs a click), the exe autoplays (`autoplayPolicy` in desktop/main.js). Skipped when `navigator.webdriver` (tests) or `?nointro`; `?intro` forces it. Game music is ducked while it plays (`duckMusic`), intro volume follows the music / effects settings. Loaded with `import()` so startup cost is unchanged.
 - Island shadow (buildUnderSteps) fades to 0 over the outer 7% of the canvas: cut off at the canvas edge it showed as a square around the island during the idle zoom-out (#115). The snapshot canvas itself is transparent outside the island.
 - Campaign wording (2026-12-03, user's call): every level is a **year** in the UI (`Year ${idle.stage}`; code keeps `stage`). The Fog Tide countdown is a real-time timer (`tideLeft()` in main.js = secsLeft / timeScale), no longer 'years left'; `idle.year` (clock-based) is no longer shown.
+- Upgrade pane close = the opening keyframes reversed (`panel-out`, `side-out`, `roots-in reverse`, 0.6 s; hidden after 650 ms). A transition after dropping the open animation jumped to opacity 0 at once.
 - Map view resize (`keepSize`, render.js): a size change within 1% (min 2 px) keeps the built layers. The fullscreen exe shrinks 1 px (1080 -> 1079) when it loses focus and grows back on focus; each flip rebuilt all layers in one frame (0.6-0.8 s, menu map missing after alt-tab). Disabling native window occlusion did not help.
 - localStorage keys stay `frontlines.*` and the GoatCounter code stays `fogfront` (renames would wipe saves/stats).
 
@@ -64,6 +65,7 @@ Read before changing code. Update in the same commit as the change. Full code ma
 ## How to verify
 - `python tools/intro_test.py`: intro overlay, begin card, every shot renders without errors, esc / skip, remembered, menu replay, tests skip it.
 - `python tools/resize_test.py`: a 1 px window change keeps the menu map layers, a real resize rebuilds them.
+- `python tools/shop_anim_test.py`: the upgrade pane fades out over ~0.6 s on close (reverse of the opening keyframes), not at once.
 - `python tools/smoke_test.py`: page/console errors, portrait + landscape, bot battles end, frame times.
 - `python tools/idle_test.py`: idle UI flow, purchase, stage change, save across reload.
 - `python tools/balance.py` / `tools/idle_sim.py`: balance (see `/balance-check`).

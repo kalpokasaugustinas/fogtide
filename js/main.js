@@ -1,20 +1,20 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=158';
-import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=158';
-import { initAnalytics, track } from './analytics.js?v=158';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=158';
-import { Battle } from './battle.js?v=158';
-import { personalities } from './ai.js?v=158';
-import { Campaign } from './campaign.js?v=158';
-import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=158';
-import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec } from './idle.js?v=158';
-import { drawGeneral } from './generals.js?v=158';
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=158';
-import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=158';
-import { previewBuildings, capitalObelisk } from './structures.js?v=158';
-import { initTune, tuneChanges } from './tune.js?v=158';
-import { initFogNoise } from './fogui.js?v=158';
-import { outlineLoops } from './outline.js?v=158';
+import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=159';
+import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=159';
+import { initAnalytics, track } from './analytics.js?v=159';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=159';
+import { Battle } from './battle.js?v=159';
+import { personalities } from './ai.js?v=159';
+import { Campaign } from './campaign.js?v=159';
+import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=159';
+import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec } from './idle.js?v=159';
+import { drawGeneral } from './generals.js?v=159';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=159';
+import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=159';
+import { previewBuildings, capitalObelisk } from './structures.js?v=159';
+import { initTune, tuneChanges } from './tune.js?v=159';
+import { initFogNoise } from './fogui.js?v=159';
+import { outlineLoops } from './outline.js?v=159';
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
 const $ = (id) => document.getElementById(id);
@@ -2010,10 +2010,10 @@ function closeShop() {
   genPick = null;
   const el = $('idle-shop');
   if (el.classList.contains('hidden')) return;
-  el.classList.add('closing');   // the panel fades out with the glide back
+  el.classList.add('closing');   // the panel plays its opening animation in reverse (0.6 s, pc.css) with the glide back
   el.inert = true;
   clearTimeout(shopCloseT);
-  shopCloseT = setTimeout(() => el.classList.replace('closing', 'hidden'), 400);
+  shopCloseT = setTimeout(() => el.classList.replace('closing', 'hidden'), 650);
 }
 // U / Upgrade button: upgrades tab (closes when it is already showing); C: the council tab
 function toggleShop(tab = 'up') {
@@ -2457,7 +2457,7 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 const introKey = 'fogtide.introSeen';
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=158').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
+  return import('./intro.js?v=159').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
 }
 $('m-intro').onclick = playIntro;
 {

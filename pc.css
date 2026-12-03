@@ -338,10 +338,11 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
   animation: roots-in 0.7s cubic-bezier(.4, 0, .2, 1) 0.05s both; will-change: transform, opacity; }
 #shop-side { animation: side-in 0.6s cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes side-in { from { opacity: 0; transform: translateY(-12px); } }
-/* closing: roots and card fade out while the map glides back (main.js closeShop) */
-#idle-shop .roots, #shop-side { transition: opacity 0.35s, transform 0.35s; }
-#idle-shop.closing .roots { animation: none; opacity: 0; transform: translateY(40px); }
-#idle-shop.closing #shop-side { animation: none; opacity: 0; }
+/* closing: the opening animations in reverse while the map glides back (main.js closeShop).
+   keyframes, not transitions: swapping the open animation for a transition jumped to the end at once */
+#idle-shop.closing .roots { animation: roots-in 0.6s cubic-bezier(.4, 0, .2, 1) reverse both; }
+#idle-shop.closing #shop-side { animation: side-out 0.6s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes side-out { to { opacity: 0; transform: translateY(-12px); } }
 @keyframes roots-in { from { opacity: 0; transform: translateY(40px); } }
 #idle-shop .roots { left: 50%; }
 .root-links { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; will-change: transform; }
@@ -404,9 +405,10 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 #shop-panel { position: absolute; right: 0; top: calc(46px * var(--pz, 1)); bottom: 0; width: calc(640px * var(--pz, 1)); pointer-events: auto;
   background: linear-gradient(90deg, rgba(232,234,229,0) 0, rgba(232,234,229,0.93) calc(70px * var(--pz, 1)), rgba(232,234,229,0.97));
   -webkit-mask-image: linear-gradient(#0000, #000 calc(26px * var(--pz, 1))); mask-image: linear-gradient(#0000, #000 calc(26px * var(--pz, 1)));
-  animation: panel-in 0.6s cubic-bezier(.4, 0, .2, 1) both; transition: opacity 0.35s, transform 0.35s; }
-#idle-shop.closing #shop-panel { animation: none; opacity: 0; transform: translateX(40px); }
+  animation: panel-in 0.6s cubic-bezier(.4, 0, .2, 1) both; }
+#idle-shop.closing #shop-panel { animation: panel-out 0.6s cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes panel-in { from { opacity: 0; transform: translateX(40px); } }
+@keyframes panel-out { to { opacity: 0; transform: translateX(40px); } }
 .shop-in { position: absolute; left: 0; top: 0; width: 640px; height: 668px; zoom: var(--pz, 1); color: var(--ink); font-size: 13px; line-height: 1.45; }
 .shop-in button { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; margin: 0; min-height: 0; width: auto; transform: none; }
 .shop-title { position: absolute; left: 70px; top: 6px; margin: 0; font-weight: 300; letter-spacing: 8px; text-transform: uppercase; font-size: 22px; }
