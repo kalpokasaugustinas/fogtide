@@ -25,8 +25,8 @@
   <!-- game fonts, bundled in fonts/ (works offline and in the desktop app); @font-face in style.css -->
   <link rel="preload" href="fonts/fredoka.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/luckiest-guy.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=157">
-  <link rel="stylesheet" href="pc.css?v=157">
+  <link rel="stylesheet" href="style.css?v=158">
+  <link rel="stylesheet" href="pc.css?v=158">
   <!-- phones held upright: turn the page to landscape before the first paint (main.js keeps it in
        sync on resize, but only runs once every module has loaded) -->
   <script>
@@ -169,7 +169,7 @@
         <button id="m-quit" class="mode desktop-only hidden"><span class="m-txt"><b>Quit</b></span></button>
       </div>
     </div>
-    <span id="version">build 157 · 2026-12-03 20:28</span>
+    <span id="version">build 158 · 2026-12-03 20:45</span>
   </section>
 
   <!-- campaign world map -->
@@ -200,7 +200,7 @@
       <span class="item fog"><svg class="i"><use href="#i-time"/></svg><b id="clock">0:00</b></span>
       <span class="item fog"><svg class="i"><use href="#i-land"/></svg>Land <b id="hud-land">0 / 0</b></span>
       <span class="item fog"><svg class="i"><use href="#i-troops"/></svg>Foglets <b id="hud-troops">0</b> <span class="muted" id="hud-rate"></span></span>
-      <span id="idle-fogs" class="item fog hidden" title="Wisp: spend it on upgrades. +/s = Wisp from beaten foglets and wisp wells, average of the last 10 s (stage bonuses not included)"><svg class="i"><use href="#i-fog"/></svg>Wisp <b>0</b> <span class="muted" id="idle-fog-rate"></span></span>
+      <span id="idle-fogs" class="item fog hidden" title="Wisp: spend it on upgrades. +/s = Wisp from beaten foglets and wisp wells, average of the last 10 s (year bonuses not included)"><svg class="i"><use href="#i-fog"/></svg>Wisp <b>0</b> <span class="muted" id="idle-fog-rate"></span></span>
       <span id="idle-mist" class="item fog hidden" title="Mist: dropped by bosses, buys the advanced upgrades"><svg class="i"><use href="#i-mist"/></svg>Mist <b>0</b></span>
       <span class="grow"></span>
       <button id="test-fill" class="ibtn fog" title="Test: fill all my tiles to their cap">F</button>
@@ -236,7 +236,7 @@
     <div id="cmap" class="hidden">
       <div><div id="cm-year" class="cm-year">Year 1</div><div id="cm-tide" class="cm-tide">Before the first Fog Tide</div></div>
       <p id="cm-lore" class="cm-lore"></p>
-      <div><div class="cm-clock"><b id="cm-years">33</b><span>Years before the Fog Tide</span></div><div class="cm-bar"><i id="cm-bar"></i></div></div>
+      <div><div class="cm-clock"><b id="cm-years">41:15</b><span>Until the Fog Tide</span></div><div class="cm-bar"><i id="cm-bar"></i></div></div>
       <div id="cm-stats" class="cm-stats"></div>
       <p class="cm-hint">Click your glowing tile to begin</p>
       <div class="cm-btns"><button id="cm-go" class="cm-go">Defend the village</button><button id="cm-abandon" class="cm-abandon hidden">Abandon campaign</button></div>
@@ -245,9 +245,9 @@
     <div id="cheats" class="fog hidden">
       <h3>Tune <small>test options</small></h3>
       <label>Foglet strength <b id="ch-power-v">x1</b><input id="ch-power" type="range" min="1" max="20" step="1" value="1"></label>
-      <label>Year speed <b id="ch-clock-v">x1</b><input id="ch-clock" type="range" min="0" max="5" step="1" value="0"></label>
-      <label class="ch-row"><input id="ch-auto" type="checkbox"> Auto-win every stage</label>
-      <div class="ch-btns"><button id="ch-win">Win stage</button><button id="ch-years">-10 years</button><button id="ch-close">Close</button></div>
+      <label>Clock speed <b id="ch-clock-v">x1</b><input id="ch-clock" type="range" min="0" max="5" step="1" value="0"></label>
+      <label class="ch-row"><input id="ch-auto" type="checkbox"> Auto-win every year</label>
+      <div class="ch-btns"><button id="ch-win">Win year</button><button id="ch-years">-10 min</button><button id="ch-close">Close</button></div>
     </div>
     <!-- tutorial coach card (first game, or replayed from the help) -->
     <div id="tutor" class="hidden">
@@ -399,6 +399,6 @@
   </div>
 
   <div id="toast"></div>
-  <script type="module" src="js/main.js?v=157"></script>
+  <script type="module" src="js/main.js?v=158"></script>
 </body>
 </html>

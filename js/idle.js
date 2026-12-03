@@ -12,9 +12,9 @@
 //     and Fog climb to K, M, B... while the battles stay the same size
 //   - enemy strength: bots attack, defend and grow stronger every stage, so upgrades are needed to
 //     keep going. upgrades never make enemies stronger
-import { personalities, pickBuilding } from './ai.js?v=157';
-import { rng, hops } from './mapgen.js?v=157';
-import { effects, rules } from './config.js?v=157';
+import { personalities, pickBuilding } from './ai.js?v=158';
+import { rng, hops } from './mapgen.js?v=158';
+import { effects, rules } from './config.js?v=158';
 
 export const idleCfg = {
   display: 1.45,      // shown numbers (troops, Fog) grow x1.45 per stage
@@ -128,7 +128,7 @@ export const upgrades = [
   { id: 'fog', branch: 'fog', ring: 0, off: 0, icon: '🧺', name: 'Wisp harvest', base: 80, grow: 2.3, value: (l) => 1.05 ** l, text: (v) => `Wisp ${pctUp(v)}` },
   { id: 'wells', branch: 'fog', ring: 1, off: -20, needs: [['fog', 2]], icon: '⛲', name: 'Wisp wells', base: 300, grow: 2.4, max: 5, value: (l) => idleCfg.wellRate * l, text: (v, sc) => (v ? `${fmtRate(v * sc)} Wisp/s per tile held` : 'tiles you hold make Wisp') },
   { id: 'scavengers', branch: 'fog', ring: 1, off: 20, needs: [['fog', 2]], icon: '🦅', name: 'Scavengers', base: 900, grow: 2.3, max: 5, value: (l) => 1 + 0.02 * l, text: (v) => `Wisp from beaten foglets ${pctUp(v)}` },
-  { id: 'bounty', branch: 'fog', ring: 2, off: 22, needs: [['scavengers', 2]], icon: '🏆', name: 'Bounty', base: 2700, grow: 2.5, max: 4, value: (l) => 1 + 0.05 * l, text: (v) => `stage clear bonus ${pctUp(v)}` },
+  { id: 'bounty', branch: 'fog', ring: 2, off: 22, needs: [['scavengers', 2]], icon: '🏆', name: 'Bounty', base: 2700, grow: 2.5, max: 4, value: (l) => 1 + 0.05 * l, text: (v) => `year won bonus ${pctUp(v)}` },
   { id: 'mistseeker', branch: 'fog', ring: 3, off: 26, needs: [['bounty', 1]], icon: '🔮', name: 'Mist seeker', base: 9000, grow: 2.8, max: 3, value: (l) => 1 + 0.25 * l, text: (v) => `bosses drop ${pctUp(v)} Mist` },
   { id: 'mistborn', branch: 'legacy', slot: 4, cur: 'mist', icon: '💠', name: 'Mistborn', base: 2, grow: 2, value: (l) => 1.2 ** l, text: (v) => `all Wisp x${v.toFixed(2)}` },
   // bridges: outer ring between two branches, open from the end of either neighbouring path
