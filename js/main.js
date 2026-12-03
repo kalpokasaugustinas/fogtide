@@ -1,20 +1,20 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=161';
-import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=161';
-import { initAnalytics, track } from './analytics.js?v=161';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=161';
-import { Battle } from './battle.js?v=161';
-import { personalities } from './ai.js?v=161';
-import { Campaign } from './campaign.js?v=161';
-import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=161';
-import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets } from './idle.js?v=161';
-import { drawGeneral } from './generals.js?v=161';
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=161';
-import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=161';
-import { previewBuildings, capitalObelisk } from './structures.js?v=161';
-import { initTune, tuneChanges } from './tune.js?v=161';
-import { initFogNoise } from './fogui.js?v=161';
-import { outlineLoops } from './outline.js?v=161';
+import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=162';
+import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=162';
+import { initAnalytics, track } from './analytics.js?v=162';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=162';
+import { Battle } from './battle.js?v=162';
+import { personalities } from './ai.js?v=162';
+import { Campaign } from './campaign.js?v=162';
+import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=162';
+import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets } from './idle.js?v=162';
+import { drawGeneral } from './generals.js?v=162';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=162';
+import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=162';
+import { previewBuildings, capitalObelisk } from './structures.js?v=162';
+import { initTune, tuneChanges } from './tune.js?v=162';
+import { initFogNoise } from './fogui.js?v=162';
+import { outlineLoops } from './outline.js?v=162';
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
 const $ = (id) => document.getElementById(id);
@@ -1878,6 +1878,19 @@ function floatText(text, at) {
   setTimeout(() => el.remove(), 1400);
 }
 
+// year won (campaign): a dark ink band across the middle, like a line in a chronicle: the title,
+// then the loot items one by one (mockups/year-loot.html, option C). it fades before the zoom-out
+function yearBand(title, items, note = '') {
+  document.querySelector('.year-band')?.remove();
+  const band = document.createElement('div');
+  band.className = 'year-band';
+  band.innerHTML = `<div class="yb-in"><h2>${title}</h2><div class="yb-row">${items.filter(Boolean).map((it, i) =>
+    `<div class="yb-it" style="animation-delay:${0.45 + i * 0.3}s"><b class="${it.cls ?? ''}">${it.v}</b><span>${it.label}</span></div>`).join('')}</div>${note ? `<p>${note}</p>` : ''}</div>`;
+  $('battle').appendChild(band);
+  setTimeout(() => band.classList.add('out'), 2700);
+  setTimeout(() => band.remove(), 3300);
+}
+
 // stage over: a win zooms straight out to the next stage (no last stage: the clock ends a campaign); a loss
 // pushes you back 3 stages (Wisp, Mist, upgrades kept)
 function endIdleStage(won) {
@@ -1890,9 +1903,12 @@ function endIdleStage(won) {
     if (idleMilestones.has(idle.stage)) track(`campaign-stage-${idle.stage}`);
     if (boss) track(`campaign-boss-${idle.stage - 1}`);
     idle.save();
-    const why = battle.closedIn ? '🌫️ The fog closed in: your bigger army takes it · ' : '';
-    const lit = obelisks ? ` · ${obelisks === 1 ? 'the obelisk shines' : `${obelisks} obelisks shine`} +${mist} 💠 Mist` : '';
-    flash(boss ? `👑 Boss down! +${mist} 💠 Mist · +${fmtBig(bonus)} 🌫️ Wisp` : `${why}🏆 Year ${idle.stage - 1} won · +${fmtBig(bonus)} 🌫️${lit}`, mist || why ? 3200 : 2200);
+    const why = battle.closedIn;
+    yearBand(boss ? 'Boss defeated' : `Year ${idle.stage - 1} won`, [
+      { v: `+${fmtBig(bonus)}`, label: 'Wisp', cls: 'gold' },
+      mist && { v: `+${mist}`, label: 'Mist', cls: 'mist' },
+      obelisks && { v: obelisks, label: obelisks === 1 ? 'Obelisk lit' : 'Obelisks lit' },
+    ], why ? 'The fog closed in: your bigger army takes the land' : '');
     sfx.perk();
     bv.setStorm(false);   // the storm clears as the boss falls
     const pour = mist ? obeliskMist(mist) : 0;   // ms the obelisks need to pour out the Mist
@@ -2457,7 +2473,7 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 const introKey = 'fogtide.introSeen';
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=161').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
+  return import('./intro.js?v=162').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
 }
 $('m-intro').onclick = playIntro;
 {

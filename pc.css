@@ -535,3 +535,20 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 #help h3 { margin: 18px 0 8px; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; font-weight: 600; }
 #help .hotkeys { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 14px; }
 #help .hotkeys kbd { font-family: inherit; font-weight: 600; padding: 2px 8px; border: 1px solid var(--line); border-radius: 5px; background: rgba(255,255,255,.5); }
+
+/* year won (campaign, main.js yearBand): a dark ink band across the middle with the loot */
+.year-band { position: absolute; left: 0; right: 0; top: 36%; z-index: 9; pointer-events: none; text-align: center; color: #eceee8;
+  background: linear-gradient(180deg, rgba(35,42,44,0) 0, rgba(35,42,44,0.86) 22%, rgba(35,42,44,0.9) 50%, rgba(35,42,44,0.86) 78%, rgba(35,42,44,0));
+  animation: yb-in 0.6s cubic-bezier(.2, .8, .3, 1) both; }
+.year-band .yb-in { zoom: var(--ui); padding: 30px 0 32px; }
+.year-band h2 { margin: 0; font-weight: 300; letter-spacing: 18px; text-indent: 18px; text-transform: uppercase; font-size: 38px; }
+.year-band .yb-row { display: flex; justify-content: center; gap: 46px; margin-top: 16px; }
+.year-band .yb-it { opacity: 0; animation: yb-fade 0.4s both; }
+.year-band .yb-it b { font-size: 26px; font-weight: 600; margin-right: 8px; font-variant-numeric: tabular-nums; }
+.year-band .yb-it span { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: #b9c0c2; }
+.year-band .gold { color: #f0c860; } .year-band .mist { color: #b8b0ff; }
+.year-band p { margin: 12px 0 0; font-size: 13px; letter-spacing: 1px; color: #b9c0c2; }
+.year-band.out { animation: yb-out 0.5s forwards; }
+@keyframes yb-in { from { opacity: 0; clip-path: inset(50% 0 50% 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes yb-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes yb-out { to { opacity: 0; } }

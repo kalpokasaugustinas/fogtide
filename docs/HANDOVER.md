@@ -43,6 +43,7 @@ Read before changing code. Update in the same commit as the change. Full code ma
 - Campaign wording (2026-12-03, user's call): every level is a **year** in the UI (`Year ${idle.stage}`; code keeps `stage`). The Fog Tide countdown is a real-time timer (`tideLeft()` in main.js = secsLeft / timeScale), no longer 'years left'; `idle.year` (clock-based) is no longer shown.
 - Upgrade pane close = the opening keyframes reversed (`panel-out`, `side-out`, `roots-in reverse`, 0.6 s; hidden after 650 ms). A transition after dropping the open animation jumped to opacity 0 at once.
 - Wisp wells (2026-12-03): pay `wellRate` (0.0015) × level × foglets on your tiles (`heldFoglets`, the top bar count) per game second, was per tile held (1-11% of income, felt useless). 0.003 pushed campaign 3 from ~10 to ~16. idle_sim rows now carry `wells` / `wellLv`.
+- Year won (campaign): `yearBand()` in main.js shows a dark ink band across the middle (title + Wisp / Mist / obelisks, 2.7 s, then fades), picked option C of mockups/year-loot.html (#122). Replaced the bottom toast, which was out of sight.
 - Map view resize (`keepSize`, render.js): a size change within 1% (min 2 px) keeps the built layers. The fullscreen exe shrinks 1 px (1080 -> 1079) when it loses focus and grows back on focus; each flip rebuilt all layers in one frame (0.6-0.8 s, menu map missing after alt-tab). Disabling native window occlusion did not help.
 - localStorage keys stay `frontlines.*` and the GoatCounter code stays `fogfront` (renames would wipe saves/stats).
 
