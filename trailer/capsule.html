@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!-- steam capsules (rendered by the trailer skill's capsules.py at each asset's exact size).
+     ?kind=header|small|main|vertical|library|hero|logo|background &bg=<image> &x=&y= (focus 0..1) &zoom= &logo=0|1 &lw=&lx=&ly= (logo width share, centre) &px=&py= (where the focus lands) &feather=
+     look: a real 4k render of the game's island, the game's pale fog drifting in at the edges, and the
+     name in the game's ink + Josefin Sans on a soft fog blob (same language as the in-game fog panels) -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Josefin Sans'; font-weight: 300 700; src: url(../fonts/josefin-sans.woff2) format('woff2'); }
+  html, body { margin: 0; width: 100vw; height: 100vh; overflow: hidden; background: transparent; }
+  body { font-family: 'Josefin Sans', sans-serif; position: relative; }
+  /* backdrop: the same render blurred, so the sharp island can sit anywhere and fade into it */
+  #blur { position: absolute; inset: -3%; width: 106%; height: 106%; filter: blur(3px); }
+  #bg { position: absolute; background-repeat: no-repeat; background-size: 100% 100%; }
+  /* fog banks: the same pale fog the game draws around its islands */
+  .fog { position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 38% at 50% 108%, rgba(232, 235, 230, 0.95), rgba(232, 235, 230, 0) 70%),
+      radial-gradient(ellipse 40% 30% at 0% 100%, rgba(232, 235, 230, 0.9), rgba(232, 235, 230, 0) 70%),
+      radial-gradient(ellipse 40% 30% at 100% 100%, rgba(232, 235, 230, 0.9), rgba(232, 235, 230, 0) 70%),
+      radial-gradient(ellipse 50% 26% at 50% -6%, rgba(232, 235, 230, 0.7), rgba(232, 235, 230, 0) 70%),
+      radial-gradient(ellipse 85% 85% at 50% 50%, rgba(0, 0, 0, 0) 60%, rgba(30, 38, 40, 0.28) 100%); }
+  #logo { position: absolute; left: 50%; transform: translate(-50%, -50%); white-space: nowrap;
+          font-weight: 700; letter-spacing: 0.2em; color: #232a2c; line-height: 1; padding-left: 0.2em; }
+  /* soft fog blob behind the name (feathered, never a box) */
+  #logo::before { content: ''; position: absolute; inset: -0.55em -0.5em; z-index: -1; border-radius: 50%;
+    background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(238, 239, 233, 0.96) 35%, rgba(238, 239, 233, 0.75) 60%, rgba(238, 239, 233, 0) 100%); }
+  body.logo-only .fog, body.logo-only #bg { display: none; }
+</style>
+</head>
+<body>
+  <canvas id="blur"></canvas>
+  <div id="bg"></div>
+  <div class="fog"></div>
+  <div id="logo">FOGTIDE</div>
+  <script>
+    const q = new URLSearchParams(location.search), kind = q.get('kind');
+    const W = innerWidth, H = innerHeight;
+    // logo width as a share of the capsule width, and its height on the capsule (0..1)
+    const place = {
+      header: [0.62, 0.5], small: [0.82, 0.5], main: [0.56, 0.5], background: [0.5, 0.5],
+      vertical: [0.84, 0.2], library: [0.86, 0.18], logo: [0.86, 0.5],
+    }[kind];
+    const logo = document.getElementById('logo');
+    if (kind === 'logo') document.body.classList.add('logo-only');
+    if (!place || q.get('logo') === '0') logo.remove();
+
+    async function draw() {
+      await document.fonts.load('700 100px "Josefin Sans"');
+      if (logo.isConnected) {
+        // size the name to its share of the width: measure at 100px, then scale
+        // lw = logo width share, lx / ly = its centre (capsules.json can move it off the island)
+        const lw = +(q.get('lw') || place[0]), lx = +(q.get('lx') || 0.5), ly = +(q.get('ly') || place[1]);
+        logo.style.fontSize = '100px';
+        const k = (W * lw) / logo.getBoundingClientRect().width;
+        logo.style.fontSize = `${100 * k}px`;
+        logo.style.top = `${H * ly}px`;
+        logo.style.left = `${W * lx}px`;
+      }
+      if (kind !== 'logo') {
+        // background: cover the capsule, then zoom in around the focus point (x, y)
+        const img = new Image();
+        img.src = q.get('bg');
+        await img.decode();
+        // x, y = point of the render (0..1) placed at px, py of the capsule; zoom 1 = cover size.
+        // the sharp render fades out around that point (feather = ellipse radii as share of the render)
+        const zoom = +(q.get('zoom') || 1), fx = +(q.get('x') || 0.5), fy = +(q.get('y') || 0.5);
+        const px = +(q.get('px') || 0.5), py = +(q.get('py') || 0.5), fr = +(q.get('feather') || 0.36);
+        const s = Math.max(W / img.width, H / img.height) * zoom, w = img.width * s, h = img.height * s;
+        const bg = document.getElementById('bg');
+        bg.style.backgroundImage = `url("${img.src}")`;
+        // backdrop = a fog-only strip of the render (fogbox x0,y0,x1,y1 as shares, default its left edge),
+        // stretched to fill the capsule: no ghost copy of the island behind the real one
+        const fb = (q.get('fogbox') || '0,0,0.18,1').split(',').map(Number), cv = document.getElementById('blur');
+        cv.width = Math.round(W * 1.06); cv.height = Math.round(H * 1.06);
+        const sx = fb[0] * img.width, sy = fb[1] * img.height, sw = (fb[2] - fb[0]) * img.width, sh = (fb[3] - fb[1]) * img.height;
+        const k = Math.max(cv.width / sw, cv.height / sh);
+        cv.getContext('2d').drawImage(img, sx, sy, sw, sh, (cv.width - sw * k) / 2, (cv.height - sh * k) / 2, sw * k, sh * k);
+        Object.assign(bg.style, { width: `${w}px`, height: `${h}px`, left: `${W * px - fx * w}px`, top: `${H * py - fy * h}px` });
+        const mask = `radial-gradient(ellipse ${fr * 100}% ${fr * 130}% at ${fx * 100}% ${fy * 100}%, #000 72%, transparent 100%)`;
+        bg.style.maskImage = bg.style.webkitMaskImage = mask;
+      }
+      document.body.dataset.ready = '1';
+    }
+    draw();
+  </script>
+</body>
+</html>
