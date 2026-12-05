@@ -1,20 +1,20 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=163';
-import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=163';
-import { initAnalytics, track } from './analytics.js?v=163';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=163';
-import { Battle } from './battle.js?v=163';
-import { personalities } from './ai.js?v=163';
-import { Campaign } from './campaign.js?v=163';
-import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=163';
-import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets } from './idle.js?v=163';
-import { drawGeneral } from './generals.js?v=163';
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=163';
-import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=163';
-import { previewBuildings, capitalObelisk } from './structures.js?v=163';
-import { initTune, tuneChanges } from './tune.js?v=163';
-import { initFogNoise } from './fogui.js?v=163';
-import { outlineLoops } from './outline.js?v=163';
+import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=164';
+import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=164';
+import { initAnalytics, track } from './analytics.js?v=164';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=164';
+import { Battle } from './battle.js?v=164';
+import { personalities } from './ai.js?v=164';
+import { Campaign } from './campaign.js?v=164';
+import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=164';
+import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets } from './idle.js?v=164';
+import { drawGeneral } from './generals.js?v=164';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=164';
+import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=164';
+import { previewBuildings, capitalObelisk } from './structures.js?v=164';
+import { initTune, tuneChanges } from './tune.js?v=164';
+import { initFogNoise } from './fogui.js?v=164';
+import { outlineLoops } from './outline.js?v=164';
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
 const $ = (id) => document.getElementById(id);
@@ -1086,13 +1086,14 @@ function boardHtml(runs, mark = null) {
   return `<table class="board"><tr><th></th><th>Points</th><th>Reached</th><th>Time</th><th>Date</th></tr>${rows}</table>`;
 }
 
-function statsHtml(b) {
-  const st = b.stats, n = (v) => Math.round(v).toLocaleString();
+// sc = display scale of the battle's numbers (campaign: x1.45 per year), foglet counts are sim units
+function statsHtml(b, sc = 1) {
+  const st = b.stats, f = (v) => (sc === 1 ? v : fmtBig(v * sc));   // shown foglets: 21M, not the sim's 6,150 (#138)
   const mine = b.segs.filter((s) => s.owner === 0);
   const blds = Object.entries(buildings).map(([k, v]) => [v.icon, mine.filter((s) => s.building === k).length]).filter(([, c]) => c);
   const cells = [
-    ['⏱️', fmtTime(b.time), 'time'], ['🗡️', st.killed, 'killed'], ['💀', st.deaths, 'foglets lost'],
-    ['🌱', st.made, 'foglets raised'], ['🏳️', st.captured, 'tiles taken'], ['🏚️', st.lost, 'tiles lost'],
+    ['⏱️', fmtTime(b.time), 'time'], ['🗡️', f(st.killed), 'killed'], ['💀', f(st.deaths), 'foglets lost'],
+    ['🌱', f(st.made), 'foglets raised'], ['🏳️', st.captured, 'tiles taken'], ['🏚️', st.lost, 'tiles lost'],
     ['🗺️', `${mine.length} / ${Math.max(st.peak, mine.length)}`, 'tiles held / peak'], ['🏗️', st.built, 'built'], ['📣', st.sent, 'orders'],
   ];
   // numbers count up when the card opens (data-n = final value); tiles pop in one after another
@@ -1954,6 +1955,7 @@ function endIdleStage(won) {
   const secs = battle.time / rules.timeScale;
   if (won) {
     clearIdleBattle();   // the stage is over: nothing to resume
+    closeShop();   // an open upgrade pane would hide the year-won band (#133)
     const { bonus, mist, obelisks, boss } = idle.win(secs), stamp = islandShape(battle);
     const litFor = lightObelisks();   // ms the light-up needs
     if (idleMilestones.has(idle.stage)) track(`campaign-stage-${idle.stage}`);
@@ -1996,7 +1998,7 @@ function lossCard(n, run) {
   $('end-stats').innerHTML = `<p class="next-up">Your army falls in year <b>${n}</b>. The Fog takes the land and the campaign is lost.</p>`
     + `<div class="score-box"><div class="score-total">🌫️ <b>${fmtBig(run.fogs)}</b> Wisp this campaign · <b>${idle.mist}</b> 💠 Mist kept</div></div>`
     + `<p class="next-up">Wisp and its upgrades fade; Mist, the Legacy tree and your generals stay. The fight against the Fog begins again in year 1.</p>`
-    + statsHtml(battle);
+    + `<p class="stats-h">Year ${n} battle</p>` + statsHtml(battle, displayScale(n));
   $('end-perks').innerHTML = '';
   $('end-retry').textContent = `▶ Begin year ${run.next}`;
   $('end-retry').classList.remove('hidden');
@@ -2066,7 +2068,7 @@ const glyphOf = (u) => (u.cur === 'mist' ? 'g-mist' : u.branch === 'bridge' ? 'g
 let shopCloseT = 0;
 const shopOpen = () => !$('idle-shop').classList.contains('hidden') && !$('idle-shop').classList.contains('closing');
 function openShop(tab = shopTab) {
-  if (screen !== 'battle' || mode !== 'idle' || shown('end') || zooming) return;
+  if (screen !== 'battle' || mode !== 'idle' || shown('end') || zooming || document.querySelector('.year-band')) return;   // not over the year-won band
   clearTimeout(shopCloseT);
   shopTab = tab; shopKey = '';
   const el = $('idle-shop');
@@ -2154,7 +2156,9 @@ function renderShopDetail() {
     : `<button class="up-buy" id="shop-buy" ${idle.canBuy(u.id) ? '' : 'disabled'}>Buy · ${fmtBig(idle.cost(u.id))} ${cur}</button>`;
   $('shop-detail').innerHTML = `<div><span class="d-tag">${u.branch === 'legacy' ? 'Legacy · kept forever' : br ? br.name : 'Bridge'}</span>`
     + `<h4><span>${u.name}</span><span>Lv ${u.max ? `${l}/${u.max}` : l}</span></h4><p>${what}</p>`
-    + (needs ? `<p class="d-needs">${u.or && u.needs.length > 1 ? 'Needs one of' : 'Needs'}: ${needs}</p>` : '') + `</div><div class="d-act">${btn}</div>`;
+    + (needs ? `<p class="d-needs">${u.or && u.needs.length > 1 ? 'Needs one of' : 'Needs'}: ${needs}</p>` : '')
+    // volley only boosts the Marksman's arrows: say so when he is not seated (#134)
+    + (u.id === 'volley' && !idle.on('marksman') ? '<p class="warn">No effect yet: unlock and seat the Marksman in the War Council</p>' : '') + `</div><div class="d-act">${btn}</div>`;
   if ($('shop-buy')) $('shop-buy').onclick = () => buyUpgrade(u.id);
 }
 
@@ -2289,6 +2293,13 @@ function syncIdleButtons() {
   $('idle-auto').title = has ? `Generals' orders ${idle.auto ? 'on' : 'off'} (A)` : 'Auto: seat a general in the War Council (C)';
 }
 $('idle-shop-btn').onclick = () => (shopOpen() ? closeShop() : openShop('up'));   // second press closes it (the panel has no close button)
+// a slider drag that ends on its starting value (or outside the window) fires no 'change': ordDrag
+// stayed on and every later renderShop returned early, so seats, roster and tabs looked dead until
+// the slider was moved again (#135). any pointer release ends the drag
+const endOrdDrag = () => setTimeout(() => { if (ordDrag) { ordDrag = false; idle.save(); renderShop(); } });
+window.addEventListener('pointerup', endOrdDrag);
+window.addEventListener('pointercancel', endOrdDrag);
+window.addEventListener('blur', endOrdDrag);
 for (const b of document.querySelectorAll('.shop-tabs button')) b.onclick = () => { sfx.click(); shopTab = b.dataset.tab; genPick = null; renderShop(); };
 $('shop-close').onclick = closeShop;
 $('idle-auto').onclick = () => {
@@ -2534,7 +2545,7 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 const introKey = 'fogtide.introSeen';
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=163').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
+  return import('./intro.js?v=164').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
 }
 $('m-intro').onclick = playIntro;
 {

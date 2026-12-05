@@ -46,6 +46,9 @@ Read before changing code. Update in the same commit as the change. Full code ma
 - Year won (campaign): `yearBand()` in main.js shows a dark ink band across the middle (title + Wisp / Mist / obelisks, 2.7 s, then fades), picked option C of mockups/year-loot.html (#122). Replaced the bottom toast, which was out of sight.
 - Campaign lost (#119, user's pick: mockup C with the game's own fog): `fogFlood()` in main.js = storm on (2.5 s) + a darker clone of the live `fog-twirl a` (rotation synced via getAnimations currentTime) in a still `.fog-flood` box whose radial mask hole closes on your old keep (3.8 s), keep halo goes out, hole closes (0.9 s), then `lossCard()`. Click / key skips (`__fl.skipFlood`). `#end.fog-lost` keeps the backdrop dark. Flood removed by `show()` / `startBattle()`.
 - Map view resize (`keepSize`, render.js): a size change within 1% (min 2 px) keeps the built layers. The fullscreen exe shrinks 1 px (1080 -> 1079) when it loses focus and grows back on focus; each flip rebuilt all layers in one frame (0.6-0.8 s, menu map missing after alt-tab). Disabling native window occlusion did not help.
+- Year won closes the upgrade pane, and `openShop` refuses while `.year-band` is up (#133).
+- War Council sliders: `ordDrag` blocks re-renders while a slider is held; it is cleared on any window pointerup / pointercancel / blur, not only on `change` (a drag ending on its start value fired no change and froze seats / roster / tabs, #135).
+- Volley only multiplies the Marksman's arrows: its card warns while he isn't seated (#134). Loss card stats: foglet counts x `displayScale(year)` under a 'Year N battle' label (were raw sim units, #138).
 - localStorage keys stay `frontlines.*` and the GoatCounter code stays `fogfront` (renames would wipe saves/stats).
 
 ## Tried and failed
@@ -69,6 +72,7 @@ Read before changing code. Update in the same commit as the change. Full code ma
 - `python tools/intro_test.py`: intro overlay, begin card, every shot renders without errors, esc / skip, remembered, menu replay, tests skip it.
 - `python tools/resize_test.py`: a 1 px window change keeps the menu map layers, a real resize rebuilds them.
 - `python tools/shop_anim_test.py`: the upgrade pane fades out over ~0.6 s on close (reverse of the opening keyframes), not at once.
+- `python tools/campaign_fixes_test.py`: year won closes the pane, volley warning, council slider freeze, loss card scale.
 - `python tools/smoke_test.py`: page/console errors, portrait + landscape, bot battles end, frame times.
 - `python tools/idle_test.py`: idle UI flow, purchase, stage change, save across reload.
 - `python tools/balance.py` / `tools/idle_sim.py`: balance (see `/balance-check`).

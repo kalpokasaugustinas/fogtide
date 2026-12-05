@@ -282,6 +282,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 
 /* ---------- end cards: tighter stats, plain boxes, perk choices on fog ---------- */
 .stats { gap: 2px 7px; margin: 4px 0; }
+.stats-h { margin: 6px 0 0; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--ink-soft); }   /* "Year 23 battle" over the loss stats */
 .stats > div { padding: 4px 0 !important; }
 .carry-box, .score-box { background: none; border-radius: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 4px; }
 .score-total b, .carry-box b { color: var(--ink); }
@@ -385,6 +386,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .shop-detail p { margin: 4px 0; }
 .shop-detail .d-needs { color: var(--ink-soft); font-size: 12px; }
 .shop-detail .d-needs .ok { color: var(--ink); }
+.shop-detail .warn { color: #9a4a3a; font-weight: 600; }   /* volley without a seated Marksman (#134) */
 .shop-detail .up-buy { position: relative; isolation: isolate; margin-top: 8px; width: auto; min-height: 0; padding: 8px 16px; border: 0; border-radius: 0; background: none; box-shadow: none;
   color: #f0f0ea; font: inherit; font-weight: 600; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; cursor: pointer; }
 .shop-detail .up-buy::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink); filter: blur(2.5px); border-radius: 58% 42% 55% 45% / 46% 60% 40% 54%; }
