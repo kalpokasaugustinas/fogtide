@@ -3,6 +3,7 @@
 #   - volley shows a warning while the marksman isn't seated (#134)
 #   - a war council slider released on its starting value doesn't freeze the panel (#135)
 #   - the campaign-lost card shows foglet counts at the year's display scale (#138)
+#   - a sortie into a border fight clashes where the armies meet, not on its own tile (#136)
 # usage: python tools/campaign_fixes_test.py
 import socket
 import subprocess
@@ -80,6 +81,19 @@ try:
             title = page.evaluate("document.querySelector('#council .gen-card h4 span').textContent")
             check("roster still responds after a no-change slider drag", title == "Marksman", f"card shows {title}")
 
+        # #136: an army leaving tile T toward an enemy fighting at T's border clashes only where
+        # they meet on the road, not at once on its own tile
+        r = page.evaluate("""() => { const b = __fl.battle, T = b.segs.find((s) => s.owner === 0), N = b.segs[T.adj[0]];
+            N.owner = 1; T.troops = 300;
+            const foe = { owner: 1, n: 50, atk: 1, from: N.id, to: T.id, t: 0.7, dur: 1, stopAt: 0.7, fight: { k: 1, k0: 50, time: 0 }, done: false };
+            b.armies.push(foe); b.send(0, T.id, N.id, 50, true);
+            const me = b.armies[b.armies.length - 1]; b.meet(); const atOnce = !!me.clash;
+            me.t = 0.3; b.meet(); const met = !!me.clash;
+            b.armies = b.armies.filter((a) => a !== foe && a !== me); N.owner = -1;
+            return [atOnce, met]; }""")
+        check("sortie doesn't clash on its own tile", not r[0])
+        check("sortie clashes where it meets the attacker", r[1])
+
         # #133: win the year with the pane open -> it closes and stays closed during the band
         page.keyboard.press("u")
         page.wait_for_timeout(700)
@@ -108,7 +122,9 @@ try:
         txt = page.inner_text("#end-stats")
         check("loss card names the year's battle", "YEAR 23 BATTLE" in txt.upper(), txt[:80])
         check("foglets lost shown at display scale", "21.8M" in txt, txt.replace("\n", " ")[-200:])
-        page.screenshot(path=str(Path(sys.argv[1]) / "loss_card.png") if len(sys.argv) > 1 else "loss_card.png")
+        shots = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "tools" / "shots"   # gitignored
+        shots.mkdir(exist_ok=True)
+        page.screenshot(path=str(shots / "loss_card.png"))
 
         check("no page errors", not errors, "; ".join(errors[:3]))
         browser.close()

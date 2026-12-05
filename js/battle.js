@@ -1,10 +1,10 @@
 // battle simulation: segments, troops, buildings, armies. no drawing here,
 // so the same code runs in the browser and in headless tests.
-import { rules, buildings, effects, traits, relicGarrison, testing } from './config.js?v=166';
-import { perks, combineMods } from './expedition.js?v=166';
-import { hops } from './mapgen.js?v=166';
-import { rng, spreadStarts, equalizeStarts } from './mapgen.js?v=166';
-import { think } from './ai.js?v=166';
+import { rules, buildings, effects, traits, relicGarrison, testing } from './config.js?v=167';
+import { perks, combineMods } from './expedition.js?v=167';
+import { hops } from './mapgen.js?v=167';
+import { rng, spreadStarts, equalizeStarts } from './mapgen.js?v=167';
+import { think } from './ai.js?v=167';
 
 const round1 = (v) => Math.round(v * 10) / 10;
 
@@ -279,16 +279,21 @@ export class Battle {
 
   // enemy armies on the same road in opposite directions meet halfway and fight there
   // (instead of passing through each other and both taking a tile); fights at a border count too
-  // an army fighting at a tile's border blocks that road at once: troops leaving the tile toward
-  // it run straight into it. an army whose opponent is busy in another clash waits behind it
+  // an army fighting at a tile's border blocks that road: troops leaving the tile toward it run
+  // into it where they meet (not at the tile, #136). an army whose opponent is busy in another clash waits behind it
   // (no slipping past to take an emptied tile); it fights once that clash is over
   meet() {
+    const meetGap = 0.06;   // share of the road between two formations when they clash
     for (const a of this.armies) a.hold = false;
     for (const a of this.armies) {
       if (a.done || a.clash) continue;
       for (const b of this.armies) {
         if (b === a || b.done || b.owner === a.owner || b.from !== a.to || b.to !== a.from) continue;
-        if (a.t + b.t < 1 && !a.fight && !b.fight) continue;
+        // they meet where their fronts touch. an army fighting at the border stands at fightAt,
+        // so one leaving the tile behind it walks ~0.3 of the road first. before, it clashed at
+        // once while still on its own tile: each sortie jostled at the tile centre and the attack
+        // looked like it restarted there, wave after wave (#136)
+        if (a.t + b.t < 1 - meetGap) continue;
         if (b.clash) { a.hold = true; continue; }
         const A = a.n * a.atk, B = b.n * b.atk;
         const dur = Math.min(rules.fightMax, rules.fightMin + (rules.fightMax - rules.fightMin) * Math.min(1, Math.min(A, B) / rules.fightScale));

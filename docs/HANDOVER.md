@@ -49,6 +49,7 @@ Read before changing code. Update in the same commit as the change. Full code ma
 - Year won closes the upgrade pane, and `openShop` refuses while `.year-band` is up (#133).
 - War Council sliders: `ordDrag` blocks re-renders while a slider is held; it is cleared on any window pointerup / pointercancel / blur, not only on `change` (a drag ending on its start value fired no change and froze seats / roster / tabs, #135).
 - Volley only multiplies the Marksman's arrows: its card warns while he isn't seated (#134). Loss card stats: foglet counts x `displayScale(year)` under a 'Year N battle' label (were raw sim units, #138).
+- Clashes (`meet`, battle.js) start where the two formations touch (`a.t + b.t >= 1 - meetGap`, 0.06), also against an army fighting at the border. It used to clash at once, so a sortie from the attacked tile fought at its own tile centre and each wave looked like the attack restarting there (#136).
 - localStorage keys stay `frontlines.*` and the GoatCounter code stays `fogfront` (renames would wipe saves/stats).
 
 ## Tried and failed
@@ -72,7 +73,7 @@ Read before changing code. Update in the same commit as the change. Full code ma
 - `python tools/intro_test.py`: intro overlay, begin card, every shot renders without errors, esc / skip, remembered, menu replay, tests skip it.
 - `python tools/resize_test.py`: a 1 px window change keeps the menu map layers, a real resize rebuilds them.
 - `python tools/shop_anim_test.py`: the upgrade pane fades out over ~0.6 s on close (reverse of the opening keyframes), not at once.
-- `python tools/campaign_fixes_test.py`: year won closes the pane, volley warning, council slider freeze, loss card scale.
+- `python tools/campaign_fixes_test.py`: year won closes the pane, volley warning, council slider freeze, loss card scale, sortie clash point.
 - `python tools/smoke_test.py`: page/console errors, portrait + landscape, bot battles end, frame times.
 - `python tools/idle_test.py`: idle UI flow, purchase, stage change, save across reload.
 - `python tools/balance.py` / `tools/idle_sim.py`: balance (see `/balance-check`).
