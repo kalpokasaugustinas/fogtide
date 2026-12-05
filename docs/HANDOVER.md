@@ -48,8 +48,9 @@ Read before changing code. Update in the same commit as the change. Full code ma
 - Map view resize (`keepSize`, render.js): a size change within 1% (min 2 px) keeps the built layers. The fullscreen exe shrinks 1 px (1080 -> 1079) when it loses focus and grows back on focus; each flip rebuilt all layers in one frame (0.6-0.8 s, menu map missing after alt-tab). Disabling native window occlusion did not help.
 - Year won closes the upgrade pane, and `openShop` refuses while `.year-band` is up (#133).
 - War Council sliders: `ordDrag` blocks re-renders while a slider is held; it is cleared on any window pointerup / pointercancel / blur, not only on `change` (a drag ending on its start value fired no change and froze seats / roster / tabs, #135).
-- Volley only multiplies the Marksman's arrows: its card warns while he isn't seated (#134). Loss card stats: foglet counts x `displayScale(year)` under a 'Year N battle' label (were raw sim units, #138).
+- Volley only multiplies the Marksman's arrows: its card warns while he isn't seated (#134). Loss + Fog Tide cards show the whole campaign (`campaignStatsHtml`): `idle.addYearStats` adds each finished year's battle stats (foglets x that year's `displayScale`) to `runStats` (saved), `endCampaign` returns them as `run.stats` and resets (#138; was the last battle in raw sim units).
 - Clashes (`meet`, battle.js) start where the two formations touch (`a.t + b.t >= 1 - meetGap`, 0.06), also against an army fighting at the border. It used to clash at once, so a sortie from the attacked tile fought at its own tile centre and each wave looked like the attack restarting there (#136).
+- Marksman arrows x `archerYear(stage)` = `archerGrow` 1.07^(year - 1) (#139): the flat 0.15 sim foglets/s per level fell from ~35% of a full enemy tile's refill in year 1 to ~3% in year 20; now ~10%. At 1.14 (= enemy growth) the sim's campaigns 2 / 3 reached year 13 / 20 (targets ~8 / ~11). Sim 5 careers x 4 campaigns, median top year 1.07 vs flat: 6/7/13/19 vs 6/8/10/20. Every other upgrade is already a % multiplier; Bigger camp is flat sim troops but tile caps don't grow. Bot arrows unchanged.
 - localStorage keys stay `frontlines.*` and the GoatCounter code stays `fogfront` (renames would wipe saves/stats).
 
 ## Tried and failed
@@ -73,7 +74,7 @@ Read before changing code. Update in the same commit as the change. Full code ma
 - `python tools/intro_test.py`: intro overlay, begin card, every shot renders without errors, esc / skip, remembered, menu replay, tests skip it.
 - `python tools/resize_test.py`: a 1 px window change keeps the menu map layers, a real resize rebuilds them.
 - `python tools/shop_anim_test.py`: the upgrade pane fades out over ~0.6 s on close (reverse of the opening keyframes), not at once.
-- `python tools/campaign_fixes_test.py`: year won closes the pane, volley warning, council slider freeze, loss card scale, sortie clash point.
+- `python tools/campaign_fixes_test.py`: year won closes the pane, volley warning, council slider freeze, campaign totals on the loss card, sortie clash point, marksman year scaling.
 - `python tools/smoke_test.py`: page/console errors, portrait + landscape, bot battles end, frame times.
 - `python tools/idle_test.py`: idle UI flow, purchase, stage change, save across reload.
 - `python tools/balance.py` / `tools/idle_sim.py`: balance (see `/balance-check`).

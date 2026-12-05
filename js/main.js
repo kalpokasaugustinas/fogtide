@@ -1,20 +1,20 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=167';
-import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=167';
-import { initAnalytics, track } from './analytics.js?v=167';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=167';
-import { Battle } from './battle.js?v=167';
-import { personalities } from './ai.js?v=167';
-import { Campaign } from './campaign.js?v=167';
-import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=167';
-import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets } from './idle.js?v=167';
-import { drawGeneral } from './generals.js?v=167';
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=167';
-import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=167';
-import { previewBuildings, capitalObelisk } from './structures.js?v=167';
-import { initTune, tuneChanges } from './tune.js?v=167';
-import { initFogNoise } from './fogui.js?v=167';
-import { outlineLoops } from './outline.js?v=167';
+import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=168';
+import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=168';
+import { initAnalytics, track } from './analytics.js?v=168';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=168';
+import { Battle } from './battle.js?v=168';
+import { personalities } from './ai.js?v=168';
+import { Campaign } from './campaign.js?v=168';
+import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=168';
+import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets, archerYear } from './idle.js?v=168';
+import { drawGeneral } from './generals.js?v=168';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=168';
+import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=168';
+import { previewBuildings, capitalObelisk } from './structures.js?v=168';
+import { initTune, tuneChanges } from './tune.js?v=168';
+import { initFogNoise } from './fogui.js?v=168';
+import { outlineLoops } from './outline.js?v=168';
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
 const $ = (id) => document.getElementById(id);
@@ -1086,20 +1086,32 @@ function boardHtml(runs, mark = null) {
   return `<table class="board"><tr><th></th><th>Points</th><th>Reached</th><th>Time</th><th>Date</th></tr>${rows}</table>`;
 }
 
-// sc = display scale of the battle's numbers (campaign: x1.45 per year), foglet counts are sim units
-function statsHtml(b, sc = 1) {
-  const st = b.stats, f = (v) => (sc === 1 ? v : fmtBig(v * sc));   // shown foglets: 21M, not the sim's 6,150 (#138)
+function statsHtml(b) {
+  const st = b.stats;
   const mine = b.segs.filter((s) => s.owner === 0);
   const blds = Object.entries(buildings).map(([k, v]) => [v.icon, mine.filter((s) => s.building === k).length]).filter(([, c]) => c);
   const cells = [
-    ['⏱️', fmtTime(b.time), 'time'], ['🗡️', f(st.killed), 'killed'], ['💀', f(st.deaths), 'foglets lost'],
-    ['🌱', f(st.made), 'foglets raised'], ['🏳️', st.captured, 'tiles taken'], ['🏚️', st.lost, 'tiles lost'],
+    ['⏱️', fmtTime(b.time), 'time'], ['🗡️', st.killed, 'killed'], ['💀', st.deaths, 'foglets lost'],
+    ['🌱', st.made, 'foglets raised'], ['🏳️', st.captured, 'tiles taken'], ['🏚️', st.lost, 'tiles lost'],
     ['🗺️', `${mine.length} / ${Math.max(st.peak, mine.length)}`, 'tiles held / peak'], ['🏗️', st.built, 'built'], ['📣', st.sent, 'orders'],
   ];
   // numbers count up when the card opens (data-n = final value); tiles pop in one after another
   const val = (v) => (typeof v === 'number' ? `<b data-n="${Math.round(v)}">0</b>` : `<b>${v}</b>`);
   return `<div class="stats">${cells.map(([i, v, l], k) => `<div style="animation-delay:${0.25 + k * 0.05}s"><span>${i}</span>${val(v)}<small>${l}</small></div>`).join('')}</div>`
     + (blds.length ? `<p class="blds">Standing buildings: ${blds.map(([i, c]) => `${i} ${c}`).join(' · ')}</p>` : '');
+}
+
+// the whole campaign's stats (lost card, Fog Tide card): run.stats = every year's battle summed
+// (idle.addYearStats), foglet counts already at each year's display scale. same tiles as statsHtml
+function campaignStatsHtml(run) {
+  const st = run.stats ?? {}, n = (k) => st[k] ?? 0;
+  const cells = [
+    ['⏱️', fmtTime(run.secs * rules.timeScale), 'time'], ['🏆', run.cleared, 'years won'], ['🗡️', fmtBig(n('killed')), 'killed'],
+    ['💀', fmtBig(n('deaths')), 'foglets lost'], ['🌱', fmtBig(n('made')), 'foglets raised'], ['🏳️', n('captured'), 'tiles taken'],
+    ['🏚️', n('lost'), 'tiles lost'], ['🏗️', n('built'), 'built'], ['📣', n('sent'), 'orders'],
+  ];
+  const val = (v) => (typeof v === 'number' ? `<b data-n="${Math.round(v)}">0</b>` : `<b>${v}</b>`);
+  return `<div class="stats">${cells.map(([i, v, l], k) => `<div style="animation-delay:${0.25 + k * 0.05}s"><span>${i}</span>${val(v)}<small>${l}</small></div>`).join('')}</div>`;
 }
 
 // end card chrome: win/lose look, stars (1 for the win, +1 no tile lost, +1 under 6 minutes),
@@ -1956,6 +1968,7 @@ function endIdleStage(won) {
   if (won) {
     clearIdleBattle();   // the stage is over: nothing to resume
     closeShop();   // an open upgrade pane would hide the year-won band (#133)
+    idle.addYearStats(battle.stats);   // campaign totals (before win() moves to the next year)
     const { bonus, mist, obelisks, boss } = idle.win(secs), stamp = islandShape(battle);
     const litFor = lightObelisks();   // ms the light-up needs
     if (idleMilestones.has(idle.stage)) track(`campaign-stage-${idle.stage}`);
@@ -1984,6 +1997,8 @@ function endIdleStage(won) {
   clearIdleBattle();
   // a lost stage loses the campaign: the Fog takes the land and a new campaign begins at once.
   // like the tide, Wisp and its upgrades fade; Mist, the Legacy tree and your generals stay
+  idle.addYearStats(battle.stats);
+  idle.runTime += secs;   // the lost year's time counts too
   const n = idle.stage, run = idle.endCampaign();
   idle.runTime = 0;
   idle.save();
@@ -1998,7 +2013,7 @@ function lossCard(n, run) {
   $('end-stats').innerHTML = `<p class="next-up">Your army falls in year <b>${n}</b>. The Fog takes the land and the campaign is lost.</p>`
     + `<div class="score-box"><div class="score-total">🌫️ <b>${fmtBig(run.fogs)}</b> Wisp this campaign · <b>${idle.mist}</b> 💠 Mist kept</div></div>`
     + `<p class="next-up">Wisp and its upgrades fade; Mist, the Legacy tree and your generals stay. The fight against the Fog begins again in year 1.</p>`
-    + `<p class="stats-h">Year ${n} battle</p>` + statsHtml(battle, displayScale(n));
+    + `<p class="stats-h">This campaign</p>` + campaignStatsHtml(run);
   $('end-perks').innerHTML = '';
   $('end-retry').textContent = `▶ Begin year ${run.next}`;
   $('end-retry').classList.remove('hidden');
@@ -2015,6 +2030,7 @@ function tideComes() {
   clearIdleBattle();
   battle.state = 'tide'; battle.endShown = true;   // not a win or a loss: endBattle never runs
   idle.runTime += battle.time / rules.timeScale;
+  idle.addYearStats(battle.stats);
   endCampaignCard(0);
 }
 // the campaign is over (the 33-year clock ran out): Wisp, the Wisp tree and general promotions
@@ -2030,7 +2046,8 @@ function endCampaignCard(secs) {
   $('end-stats').innerHTML = `<p class="next-up">The ${ordinal(run.campaign)} Fog Tide comes. Your obelisk holds it back from your land: ${run.cleared} year${run.cleared === 1 ? '' : 's'} won. Everything beyond is lost to the Fog again. For now.</p>`
     + `<div class="score-box"><div class="score-total">🌫️ <b>${fmtBig(run.fogs)}</b> Wisp this campaign`
     + ` · <b>${idle.mist}</b> 💠 Mist kept</div></div>`
-    + `<p class="next-up">Wisp and its upgrades fade with the old campaign; Mist, the Legacy tree and your generals stay. The fight goes on at once.</p>`;
+    + `<p class="next-up">Wisp and its upgrades fade with the old campaign; Mist, the Legacy tree and your generals stay. The fight goes on at once.</p>`
+    + `<p class="stats-h">This campaign</p>` + campaignStatsHtml(run);
   $('end-perks').innerHTML = '';
   $('end-retry').textContent = `▶ Begin year ${run.next}`;
   $('end-retry').classList.remove('hidden');
@@ -2187,7 +2204,7 @@ function renderCouncil() {
   const orders = g.orders.map((d) => d.type === 'range'
     ? `<label>${d.label}: <b data-ov="${d.key}">${o[d.key]}${d.unit}</b><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${o[d.key]}" data-ord="${d.key}"></label>`
     : `<label>${d.label}</label><div class="chips">${d.opts.map((t, k) => `<button class="${k === o[d.key] ? 'on' : ''}" data-ord="${d.key}" data-v="${k}">${t}</button>`).join('')}</div>`).join('');
-  const text = g.text(Math.max(1, lv), o, sc, idle.val('volley'));
+  const text = g.text(Math.max(1, lv), o, sc, idle.val('volley') * archerYear(idle.stage));   // marksman: rate at this year's scale
   let act;
   if (!lv) act = `<p class="d-needs">Every general you unlock raises the price of the next.</p><div class="d-act"><button class="up-buy mist" id="gen-unlock" ${idle.canUnlock(g.id) ? '' : 'disabled'}>Unlock · ${idle.unlockCost()} Mist</button></div>`;
   else {
@@ -2545,7 +2562,7 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 const introKey = 'fogtide.introSeen';
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=167').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
+  return import('./intro.js?v=168').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
 }
 $('m-intro').onclick = playIntro;
 {

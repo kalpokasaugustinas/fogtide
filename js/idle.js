@@ -12,9 +12,9 @@
 //     and Fog climb to K, M, B... while the battles stay the same size
 //   - enemy strength: bots attack, defend and grow stronger every stage, so upgrades are needed to
 //     keep going. upgrades never make enemies stronger
-import { personalities, pickBuilding } from './ai.js?v=167';
-import { rng, hops } from './mapgen.js?v=167';
-import { effects, rules } from './config.js?v=167';
+import { personalities, pickBuilding } from './ai.js?v=168';
+import { rng, hops } from './mapgen.js?v=168';
+import { effects, rules } from './config.js?v=168';
 
 export const idleCfg = {
   display: 1.45,      // shown numbers (troops, Fog) grow x1.45 per stage
@@ -34,6 +34,7 @@ export const idleCfg = {
   ghostEvery: 10, ghostAt: 5,   // stage 5, 15, 25...: one rival plays another player's profile
   startTroops: 10,    // capital troops at the start of a stage (+ the camp upgrade)
   archerRate: 0.15,   // archers: sim foglets killed per second per level, per enemy tile next door
+  archerGrow: 1.07,   // marksman arrows x1.07 per year (#139; at the enemy's 1.14 the sim's campaign 2 / 3 reached year 13 / 20 instead of ~8 / ~11)
   botArchersEvery: 6, // idle bots get one archer level every 6 stages (max 5)
   wellRate: 0.0015,   // wisp wells: 0.15% of the foglets on your tiles as Wisp per game second per level (x display scale). was 0.04 per tile held = 1-11% of income; now ~17-19% at level 3-4, ~66% at 5 (sim 2026-12-03, 3 careers x 3 campaigns: tops 5.7/6.7/12.7 vs 5.7/7/10; 0.003 pushed campaign 3 to ~16)
   autoEvery: 1,       // auto-battle checks your tiles every game second
@@ -74,6 +75,9 @@ export const heldFoglets = (b) => { let n = 0; for (const q of b.segs) if (q.own
 export const displayScale = (n) => idleCfg.display ** (n - 1);
 export const enemyPower = (n) => idleCfg.enemyBase * idleCfg.enemyAtk ** (n - 1);
 const enemyGrowthAt = (n) => idleCfg.enemyGrowthBase * idleCfg.enemyGrowth ** (n - 1);
+// the marksman's arrows grow x archerGrow per year (x1 in year 1, x4.1 in year 22 at 1.07): a flat
+// rate shrank to nothing next to enemy tiles that refill 1.14x faster every year (#139)
+export const archerYear = (n) => idleCfg.archerGrow ** (n - 1);
 export const bossMist = (n) => Math.max(1, Math.round((n / 10) ** idleCfg.mistExp));
 
 // upgrade tree: 4 branches (columns in the right-side panel), each forks into two paths
@@ -232,12 +236,13 @@ export function fmtBig(v) {
 const fmtRate = (v) => (v < 10 ? String(Math.round(v * 100) / 100) : fmtBig(v));
 
 const save_key = 'frontlines.idle';
-const fields = ['fogs', 'total', 'mist', 'mistTotal', 'levels', 'auto', 'stage', 'runFogs', 'runTime', 'best', 'fast10', 'runs', 'gens', 'seats', 'orders', 'campaign', 'cleared', 'clock', 'year0'];
+const fields = ['fogs', 'total', 'mist', 'mistTotal', 'levels', 'auto', 'stage', 'runFogs', 'runTime', 'best', 'fast10', 'runs', 'gens', 'seats', 'orders', 'campaign', 'cleared', 'clock', 'year0', 'runStats'];
 // gens = general id -> level (unlocked = 1+), seats = 4 x general id | null, orders = id -> { key: value }
 // campaign = campaigns started (1 = the first), cleared = highest stage won in this campaign (Mist is
 // paid only for stages above it); runFogs / runTime = this campaign's Wisp and time. clock = game
-// seconds this campaign has used (33 years x 60 s), year0 = the year it started in
-const blank = () => ({ fogs: 0, total: 0, mist: 0, mistTotal: 0, levels: {}, auto: true, stage: 1, runFogs: 0, runTime: 0, best: 0, fast10: 0, runs: 0, gens: {}, seats: [null, null, null, null], orders: {}, campaign: 1, cleared: 0, clock: 0, year0: idleCfg.firstYear });
+// seconds this campaign has used (33 years x 60 s), year0 = the year it started in. runStats = this
+// campaign's battle stats summed over its finished years (foglet counts at each year's display scale)
+const blank = () => ({ fogs: 0, total: 0, mist: 0, mistTotal: 0, levels: {}, auto: true, stage: 1, runFogs: 0, runTime: 0, best: 0, fast10: 0, runs: 0, gens: {}, seats: [null, null, null, null], orders: {}, campaign: 1, cleared: 0, clock: 0, year0: idleCfg.firstYear, runStats: {} });
 
 // the idle profile (kept between runs): Fog, Mist, upgrade levels, best stage, the run in progress
 export class Idle {
@@ -355,7 +360,7 @@ export class Idle {
       speed: this.val('march') * drum,
       cost: this.val('engineers'), neutralDef: this.val('conscription'), loot: this.val('plunder'),
       farm: g * this.val('harvest'), hospital: g * this.val('medics'), lab: g * this.val('scholars'),
-      capitalDef: this.val('walls'), archers: idleCfg.archerRate * this.on('marksman') * this.val('volley'), land: this.val('roots'),
+      capitalDef: this.val('walls'), archers: idleCfg.archerRate * this.on('marksman') * this.val('volley') * archerYear(this.stage), land: this.val('roots'),
     };
     if (this.lvl('masons')) m.fort = this.val('masons');   // forts: x1.75 unless stonemasons
     // desktop tune panel: your foglets' strength x cheatPower (runtime only, never saved)
@@ -637,10 +642,20 @@ export class Idle {
   // (Wisp, the Wisp tree, general promotions back to level 1), what Mist bought stays (Legacy tree,
   // unlocked generals and their seats). the next campaign starts at the head start stage.
   // returns the summary for the end card
+  // a year's battle is over (won, lost or stopped by the tide): add its stats to the campaign's.
+  // foglet counts are sim units, so they are scaled to what the screen showed that year
+  addYearStats(st) {
+    const r = this.runStats, sc = displayScale(this.stage);
+    for (const k of ['killed', 'deaths', 'made']) r[k] = (r[k] ?? 0) + (st[k] ?? 0) * sc;
+    for (const k of ['captured', 'lost', 'built', 'sent']) r[k] = (r[k] ?? 0) + (st[k] ?? 0);
+    r.peak = Math.max(r.peak ?? 0, st.peak ?? 0);
+  }
+
   endCampaign() {
     // every campaign starts in year 1
     const next = idleCfg.firstYear;
-    const out = { campaign: this.campaign, reached: this.stage, cleared: this.cleared, fogs: this.runFogs, secs: this.runTime, mist: this.mist, tide: this.tideYear, next };
+    const out = { campaign: this.campaign, reached: this.stage, cleared: this.cleared, fogs: this.runFogs, secs: this.runTime, mist: this.mist, tide: this.tideYear, next, stats: this.runStats };
+    this.runStats = {};
     this.levels = Object.fromEntries(Object.entries(this.levels).filter(([id]) => isLegacy(id)));
     for (const id of Object.keys(this.gens)) this.gens[id] = 1;
     this.fogs = 0; this.runFogs = 0; this.runTime = 0; this.clock = 0; this.year0 = next;
