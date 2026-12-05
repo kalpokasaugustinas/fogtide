@@ -16,6 +16,7 @@
   } catch { /* storage blocked */ }
 
   const pressed = new Set();   // keys already pressed (frame)
+  let pinned = null;           // the map the boost was pinned for (a won year swaps in a new one)
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // screen point (0..1 fractions of the map area) of a tile's centre at zoom 1
@@ -69,7 +70,10 @@
         localStorage.removeItem('fogtide.battle');
         localStorage.setItem('fogtide.campaignTutorial', '1');
         f.startIdle(false);
+        // the battle is built by now: refresh your side's mods so the power applies at once
         f.idle.cheatPower = s.power || 1;
+        f.battle.factions[0].mods = f.idle.mods();
+        f.battle.updateGrowth();
       } else {
       // every side is a bot (the player's too), so the island fights itself
       f.startBattle({
@@ -90,13 +94,14 @@
       }
       await wait(1500);                              // layers built, fog settled
       await f.pinBoost(s.zmax || 1);                 // render once at the shot's sharpest zoom
+      pinned = f.view.map;
       await wait(300);
       f.setSpeed(s.speed || 1);
       const fo = s.focus || 'center';
       if (fo === 'clash') return clashPoint();
       if (fo.startsWith('capital')) {
         const who = +(fo.split(':')[1] || 0), fa = f.battle.factions[who];
-        const seg = f.battle.segs[fa.capitalSeg] ?? f.battle.segs.find((q) => q.owner === who);
+        const seg = fa && (f.battle.segs[fa.capitalSeg] ?? f.battle.segs.find((q) => q.owner === who));
         if (seg) return tilePoint(seg);
       }
       return { x: 0.5, y: 0.5 };
@@ -105,18 +110,24 @@
     // per-frame actions: keys = [{t, key}] presses a game hotkey at time t (u = upgrades,
     // c = war council, esc = close), the way a player would
     frame(s, t) {
+      // a won year swaps in the next map: pin it at the shot's zoom too (re-renders in the background)
+      const f = window.__fl;
+      if (f.view && f.view.map !== pinned && !f.zooming) { pinned = f.view.map; f.pinBoost(s.zmax || 1); }
       // the shot arrives as a fresh copy every frame, so remember pressed keys here
       (s.keys || []).forEach((k, i) => {
         const id = `${s.id}:${i}`;
         if (pressed.has(id) || t < k.t) return;
         pressed.add(id);
-        window.dispatchEvent(new KeyboardEvent('keydown', { key: k.key, bubbles: true }));
+        const key = k.key === 'esc' ? 'Escape' : k.key;   // shot lists may say esc
+        window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
       });
     },
 
     camera(c) {
       // centre the screen on point (x, y) at zoom z, but keep the view on the island: a focus near
       // the coast would leave half the frame empty fog. setCam itself clamps at the map edges
+      // the game's own year-change zoom-out drives the camera itself: don't fight it
+      if (window.__fl.zooming) return;
       const wrap = document.getElementById('battle-wrap'), w = wrap.clientWidth, h = wrap.clientHeight;
       const b = islandBox(), hw = 0.5 / c.z, hh = 0.5 / c.z;
       const fit = (v, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.min(hi, Math.max(lo, v)));

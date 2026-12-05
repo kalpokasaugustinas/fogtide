@@ -1,20 +1,20 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=169';
-import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=169';
-import { initAnalytics, track } from './analytics.js?v=169';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=169';
-import { Battle } from './battle.js?v=169';
-import { personalities } from './ai.js?v=169';
-import { Campaign } from './campaign.js?v=169';
-import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=169';
-import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets, archerYear } from './idle.js?v=169';
-import { drawGeneral } from './generals.js?v=169';
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=169';
-import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=169';
-import { previewBuildings, capitalObelisk } from './structures.js?v=169';
-import { initTune, tuneChanges } from './tune.js?v=169';
-import { initFogNoise } from './fogui.js?v=169';
-import { outlineLoops } from './outline.js?v=169';
+import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=170';
+import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=170';
+import { initAnalytics, track } from './analytics.js?v=170';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=170';
+import { Battle } from './battle.js?v=170';
+import { personalities } from './ai.js?v=170';
+import { Campaign } from './campaign.js?v=170';
+import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=170';
+import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets, archerYear } from './idle.js?v=170';
+import { drawGeneral } from './generals.js?v=170';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=170';
+import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=170';
+import { previewBuildings, capitalObelisk } from './structures.js?v=170';
+import { initTune, tuneChanges } from './tune.js?v=170';
+import { initFogNoise } from './fogui.js?v=170';
+import { outlineLoops } from './outline.js?v=170';
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
 const $ = (id) => document.getElementById(id);
@@ -683,14 +683,23 @@ function reboost(boost) {
 }
 // trailer capture (tools/trailer): render once at the boost for the shot's highest zoom and keep it,
 // so a moving camera never triggers a re-render mid-shot. pinBoost(null) gives control back to setCam
-function pinBoost(z) {
+async function pinBoost(z) {
   boostPin = z != null;
-  if (!boostPin || !bv) return Promise.resolve();
-  const boost = boostFor(z);
-  if (bv.boost === boost && boostWant == null) return Promise.resolve();
-  reboost(boost);
-  // resolves once the sliced re-render has swapped in
-  return new Promise((done) => { const t = setInterval(() => { if (boostWant == null) { clearInterval(t); done(); } }, 50); });
+  if (!bv) return;
+  if (!boostPin) {
+    // unpinned: bring the render back in line with the current zoom
+    const b = boostFor(cam.z);
+    if (bv.boost !== b && !boostLock) reboost(b);
+    return;
+  }
+  const boost = boostFor(z), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  // a stage zoom-out holds boostLock and cancels re-renders: wait for it; a reboost can also be
+  // cancelled by a map change, so check the boost really landed and retry a few times
+  for (let tries = 0; tries < 5 && bv.boost !== boost; tries++) {
+    while (boostLock) await wait(50);
+    reboost(boost);
+    while (boostWant != null) await wait(50);
+  }
 }
 // glide the camera to zoom z centred on your capital (big conquest maps start zoomed in)
 function focusHome(z) {
@@ -2574,7 +2583,7 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 const introKey = 'fogtide.introSeen';
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=169').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
+  return import('./intro.js?v=170').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
 }
 $('m-intro').onclick = playIntro;
 {
