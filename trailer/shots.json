@@ -44,7 +44,7 @@
     { "id": "camp_win", "dur": 11, "warm": 14, "mode": "campaign", "year": 6, "power": 6,
       "focus": "center", "zmax": 1.75,
       "camera": [{ "t": 0, "z": 1.75 }, { "t": 10.4, "z": 1.5, "ease": "linear" }],
-      "stills": [6, 9] },
+      "stills": [8.2, 9.5] },
 
     { "id": "desert_clash", "dur": 4, "seed": 3303, "theme": "desert", "cells": 22, "factions": 4, "prep": 90,
       "focus": "clash", "zmax": 2.2,
