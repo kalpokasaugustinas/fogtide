@@ -10,6 +10,7 @@ Read before changing code. Update in the same commit as the change. Full code ma
 - `js/campaign.js`, `js/expedition.js`: conquest/campaign modes. `js/idle.js`: idle mode (own save key, upgrade tree, `idleCfg`). `js/generals.js`: War Council portraits (rules live in `idle.js`: `generals`, `council`, `autoTick`).
 - `js/fogui.js` + `pc.css` (after `style.css`): fog & ink PC UI. `js/config.js`: balance numbers. `js/tune.js`: `?tune=1` panel.
 - `desktop/`: Electron shell (app:// scheme); `tools/build_desktop.py` builds it, `tools/desktop_check.py` checks the exe.
+- `trailer/`: Steam trailer / capsule kit for the trailer skill (`.claude/skills/trailer` in the context repo: virtual-clock capture, cut, capsules). `adapter.js` builds shots via `__fl` (skirmish or campaign year + power, hotkeys, hud hidden, camera kept on the island), `shots.json` / `cut.json` / `capsules.json`, `card.html` + `capsule.html` (Josefin Sans, fog & ink), `music/` (CC-BY, see CREDITS.md). Output in `dist/trailer/`. `__fl.pinBoost(z)` renders the map once at a shot's highest zoom and blocks setCam's re-render until `pinBoost(null)`.
 - `js/intro.js`: intro cutscene. `SHOTS` (duration, renderer, story-time range = slow motion, camera, caption, flash/shake, music mood) drives the pictures and the synthesized score (`buildScore`). Overlay with Skip + Esc; `window.__intro` test hook (t, seek, skip).
 
 ## Decisions (don't "fix" back)
@@ -71,6 +72,7 @@ Read before changing code. Update in the same commit as the change. Full code ma
 - Tutorial: pressing Next on the zoom-in step without zooming auto-finishes the zoom-out step (camera is already at 1x).
 
 ## How to verify
+- `python tools/trailer_test.py`: trailer adapter setup (skirmish + campaign), pinBoost holds the render boost while the camera moves.
 - `python tools/intro_test.py`: intro overlay, begin card, every shot renders without errors, esc / skip, remembered, menu replay, tests skip it.
 - `python tools/resize_test.py`: a 1 px window change keeps the menu map layers, a real resize rebuilds them.
 - `python tools/shop_anim_test.py`: the upgrade pane fades out over ~0.6 s on close (reverse of the opening keyframes), not at once.

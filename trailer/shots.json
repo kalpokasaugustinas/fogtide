@@ -1,0 +1,72 @@
+{
+  "page": "index.html?nointro&nocount&autoplay",
+  "shots": [
+    { "id": "clash_summer", "dur": 5, "seed": 4242, "theme": "summer", "cells": 22, "factions": 4, "prep": 75,
+      "focus": "clash", "zmax": 2.1,
+      "camera": [{ "t": 0, "z": 2.1 }, { "t": 5, "z": 1.75 }] },
+
+    { "id": "camp_expand", "dur": 6, "mode": "campaign", "year": 5, "power": 4,
+      "focus": "capital", "zmax": 1.6,
+      "camera": [{ "t": 0, "z": 1.5 }, { "t": 6, "z": 1.1, "x": 0.5, "y": 0.5 }],
+      "stills": [5.5] },
+
+    { "id": "autumn_front", "dur": 5, "seed": 1771, "theme": "autumn", "cells": 26, "factions": 5, "prep": 110,
+      "focus": "clash", "zmax": 1.9,
+      "camera": [{ "t": 0, "z": 1.7, "dx": -0.04 }, { "t": 5, "z": 1.9, "dx": 0.03, "ease": "linear" }],
+      "stills": [2.5] },
+
+    { "id": "winter_wide", "dur": 5, "seed": 919, "theme": "winter", "cells": 24, "factions": 6, "prep": 60,
+      "focus": "center", "zmax": 1.15,
+      "camera": [{ "t": 0, "z": 1.0 }, { "t": 5, "z": 1.12, "ease": "linear" }],
+      "stills": [2.5] },
+
+    { "id": "camp_upgrades", "dur": 6, "mode": "campaign", "year": 8, "power": 3, "hud": true,
+      "save": { "fogs": 24000, "mist": 6,
+        "levels": { "offense": 1, "atk": 3, "march": 2, "veterans": 1, "defense": 1, "def": 2, "walls": 1,
+                    "growth": 1, "granary": 2, "rains": 1, "fog": 1, "wells": 2, "bounty": 1 },
+        "gens": { "warlord": 2, "marksman": 1, "pathfinder": 1, "warden": 1 },
+        "seats": ["warlord", "marksman", "pathfinder", "warden"] },
+      "focus": "center", "zmax": 1,
+      "keys": [{ "t": 1.5, "key": "u" }],
+      "camera": [{ "t": 0, "z": 1 }],
+      "stills": [0.5, 5] },
+
+    { "id": "camp_council", "dur": 5, "mode": "campaign", "year": 9, "power": 3, "hud": true,
+      "save": { "fogs": 24000, "mist": 6,
+        "levels": { "offense": 1, "atk": 3, "march": 2, "defense": 1, "def": 2, "growth": 1, "granary": 2, "fog": 1, "wells": 2 },
+        "gens": { "warlord": 2, "marksman": 1, "pathfinder": 1, "warden": 1, "drummer": 1 },
+        "seats": ["warlord", "marksman", "pathfinder", "warden"] },
+      "focus": "center", "zmax": 1,
+      "keys": [{ "t": 0.8, "key": "c" }],
+      "camera": [{ "t": 0 , "z": 1 }],
+      "stills": [4] },
+
+    { "id": "camp_win", "dur": 11, "warm": 14, "mode": "campaign", "year": 6, "power": 6,
+      "focus": "center", "zmax": 1.75,
+      "camera": [{ "t": 0, "z": 1.75 }, { "t": 10.4, "z": 1.5, "ease": "linear" }],
+      "stills": [6, 9] },
+
+    { "id": "desert_clash", "dur": 4, "seed": 3303, "theme": "desert", "cells": 22, "factions": 4, "prep": 90,
+      "focus": "clash", "zmax": 2.2,
+      "camera": [{ "t": 0, "z": 1.9 }, { "t": 4, "z": 2.2, "ease": "linear" }],
+      "stills": [2] },
+
+    { "id": "summer_late", "dur": 5, "seed": 777, "theme": "summer", "cells": 30, "factions": 6, "prep": 200,
+      "focus": "clash", "zmax": 1.5,
+      "camera": [{ "t": 0, "z": 1.5, "dx": 0.03 }, { "t": 5, "z": 1.3, "dx": -0.03, "ease": "linear" }],
+      "stills": [0.1, 2.5] },
+
+    { "id": "moor_wide", "dur": 5, "seed": 5150, "theme": "moor", "cells": 28, "factions": 6, "prep": 120,
+      "focus": "center", "zmax": 1.15,
+      "camera": [{ "t": 0, "z": 1.15 }, { "t": 5, "z": 1.0 }],
+      "stills": [2.5] },
+    { "id": "cap_summer", "dur": 1.2, "warm": 1, "seed": 4242, "theme": "summer", "cells": 22, "factions": 5, "prep": 95,
+      "focus": "center", "zmax": 1, "camera": [{ "t": 0, "z": 1 }], "stills": [1], "capsule": true },
+
+    { "id": "cap_autumn", "dur": 1.2, "warm": 1, "seed": 1771, "theme": "autumn", "cells": 26, "factions": 5, "prep": 110,
+      "focus": "center", "zmax": 1, "camera": [{ "t": 0, "z": 1 }], "stills": [1], "capsule": true },
+
+    { "id": "cap_win", "dur": 9.5, "warm": 14, "mode": "campaign", "year": 6, "power": 6,
+      "focus": "center", "zmax": 1, "camera": [{ "t": 0, "z": 1 }], "stills": [6, 7.5, 9], "capsule": true }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "fogtide-trailer",
+  "xfade": 0,
+  "fade_in": 0.5,
+  "fade_out": 1.0,
+  "music": {
+    "file": "music/its-our-battle.mp3", "start": 0, "volume": 0.9, "fade_in": 0.05, "fade_out": 1.5,
+    "credit": "Music: \"It's Our Battle\" by Alexandr Zhelanov (soundcloud.com/alexandr-zhelanov), CC-BY 3.0, via opengameart.org"
+  },
+  "segments": [
+    { "shot": "clash_summer", "in": 0, "out": 4,
+      "text": { "title": "Every island is a battlefield", "from": 0.5, "to": 3.8 } },
+    { "shot": "camp_expand", "in": 0, "out": 5.5,
+      "text": { "title": "Grow your land, tile by tile", "from": 0.4, "to": 5.2 } },
+    { "shot": "autumn_front", "in": 0.5, "out": 4.5,
+      "text": { "title": "Outfight rival commanders", "from": 0.3, "to": 3.8 } },
+    { "shot": "winter_wide", "in": 0.5, "out": 4.5 },
+    { "shot": "desert_clash", "in": 0.3, "out": 3.8 },
+    { "shot": "camp_upgrades", "in": 0.3, "out": 5.8,
+      "text": { "title": "Grow an upgrade tree", "sub": "Wisp for this campaign, Mist for good", "pos": "left", "from": 2.4, "to": 5.3 } },
+    { "shot": "camp_council", "in": 0.3, "out": 4.8,
+      "text": { "title": "Seat your war council", "pos": "left", "from": 1.2, "to": 4.3 } },
+    { "shot": "camp_win", "in": 1.5, "out": 10.4,
+      "text": { "title": "Light the obelisks", "sub": "Hold back the Fog Tide", "from": 4.4, "to": 8.7 } },
+    { "shot": "summer_late", "in": 0.5, "out": 4.5 },
+    { "card": { "title": "FOGTIDE", "sub": "Wishlist now on Steam" }, "dur": 9.0, "xfade": 0.6 }
+  ]
+}
