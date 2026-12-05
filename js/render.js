@@ -5,10 +5,10 @@
 // map grid with marching squares + chaikin smoothing, so nothing looks pixelated at any size.
 // layers (display resolution, cached): under (shadow, lakes, cliff) -> top (ground, building scenes, owner
 // overlays, borders, rocks, trees; repainted when owners, buildings or the selection change)
-import { themes, fogTwirl } from './config.js?v=165';
-import * as structures from './structures.js?v=165';
-import { outline, loopsToPath, segBoxes } from './outline.js?v=165';
-import { mix, hash, vnoise, groundPixels, coastSteps, placeTrees, measureIsland } from './viewprep.js?v=165';
+import { themes, fogTwirl } from './config.js?v=166';
+import * as structures from './structures.js?v=166';
+import { outline, loopsToPath, segBoxes } from './outline.js?v=166';
+import { mix, hash, vnoise, groundPixels, coastSteps, placeTrees, measureIsland } from './viewprep.js?v=166';
 export { mix };
 
 export function hexToRgb(hex) {
@@ -1398,7 +1398,8 @@ export class MapView {
     // (dry cells first; a river cell only as the very last resort)
     if (out.length < n) {
       const all = cells.map((c) => [Math.min(cd[c], secR) * 100 + bdist[c], (c % g) + 0.5, Math.floor(c / g) + 0.5]).sort((a, b) => b[0] - a[0]);
-      take(all.filter(([, x, y]) => !wet(x, y)), sep * 0.4);
+      take(all.filter(([, x, y]) => !wet(x, y) && !this.behindMountain(x, y)), sep * 0.4);
+      if (out.length < n) take(all.filter(([, x, y]) => !wet(x, y)), sep * 0.4);
       if (out.length < n) take(all.filter(([, x, y]) => !this.nearRiver(x, y)), sep * 0.4);
       if (out.length < n) take(all, sep * 0.4);
     }
@@ -1415,19 +1416,39 @@ export class MapView {
     if (have) return have;
     const { bdist, grid: g, segs } = this.map, s = segs[id], sc = this.scale, u = this.u / sc;
     const cells = this.segCells[id], dry = !this.riverInBox(this.boxes[id], u * 3);
-    const cand = [], late = [];
+    const cand = [], late = [], hid = [];
     for (let i = 0; i < cells.length; i += 2) {
       if (i % 200 === 198) yield 'cand';
       const c = cells[i], x = (c % g) + 0.5, y = Math.floor(c / g) + 0.5, dx = x - s.x, dy = (y - s.y) * this.tilt;
       const damp = !dry && this.nearRiver(x, y, u * 3);   // building footprint margin
       if (damp && this.nearRiver(x, y, u * 1.5)) continue;   // no house on a river
       const e = [Math.min(bdist[c], 40 * this.k) + hash(c, 7, this.seed) * 3, x, y, c, damp];
+      if (this.behindMountain(x, y)) { hid.push(e); continue; }
       // the label area is allowed too, but only after every free cell with as much room
       if (Math.hypot(dx, dy) < u * 4.5 || (Math.abs(dx) < u * 4 && dy > 0 && dy < u * 7)) late.push(e); else cand.push(e);
     }
-    const res = { cand, late };
+    // a tile that is nothing but mountain shadow still gets its spots (as the latest choice)
+    const res = cand.length + late.length ? { cand, late } : { cand: [], late: hid };
     this.candCache.set(id, res);
     return res;
+  }
+
+  // true when a building based at grid point (x, y) would stand in front of a mountain's wall
+  // seen from the camera: a mountain cell lies 0..wall rows below it within the building's width.
+  // mountains rise 0.0375 * g rows (buildRocks, same measure as the lake sparkles in viewprep.js)
+  // and buildings are drawn over the rock layer, so the building looked like it sat on the
+  // summit (#130). checked over a castle's half width (4.5 u) at the base and both sides
+  behindMountain(x, y) {
+    const { terrain, grid: g } = this.map;
+    if (!terrain) return false;
+    const wall = 0.0375 * g + 1, rx = (this.u * 4.5) / this.scale;
+    for (let yy = y; yy <= y + wall; yy += 1) {
+      for (const dx of [-rx, -rx / 2, 0, rx / 2, rx]) {
+        const cx = Math.floor(x + dx), cy = Math.floor(yy);
+        if (cx >= 0 && cy >= 0 && cx < g && cy < g && terrain[cy * g + cx] === 2) return true;
+      }
+    }
+    return false;
   }
 
   // spots along the inside of a segment's border (fort towers), sep css px apart

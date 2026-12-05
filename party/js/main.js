@@ -1,18 +1,18 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=165';
-import { generateMap, rng } from './mapgen.js?v=165';
-import { initAnalytics, track } from './analytics.js?v=165';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=165';
-import { Battle } from './battle.js?v=165';
-import { personalities } from './ai.js?v=165';
-import { Campaign } from './campaign.js?v=165';
-import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=165';
-import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale } from './idle.js?v=165';
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=165';
-import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=165';
-import { previewBuildings } from './structures.js?v=165';
-import { initTune, tuneChanges } from './tune.js?v=165';
-import { net, hostRoom, joinRoom, startGame, backToLobby, attach, tick as netTick, leave as netLeave, detMath } from './net.js?v=165';
+import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=166';
+import { generateMap, rng } from './mapgen.js?v=166';
+import { initAnalytics, track } from './analytics.js?v=166';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=166';
+import { Battle } from './battle.js?v=166';
+import { personalities } from './ai.js?v=166';
+import { Campaign } from './campaign.js?v=166';
+import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=166';
+import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale } from './idle.js?v=166';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=166';
+import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=166';
+import { previewBuildings } from './structures.js?v=166';
+import { initTune, tuneChanges } from './tune.js?v=166';
+import { net, hostRoom, joinRoom, startGame, backToLobby, attach, tick as netTick, leave as netLeave, detMath } from './net.js?v=166';
 
 const $ = (id) => document.getElementById(id);
 
