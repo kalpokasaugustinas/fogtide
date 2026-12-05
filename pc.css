@@ -479,13 +479,14 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .council .council-hint { position: absolute; left: 54px; top: 630px; width: 270px; font-size: 12px; color: #4f595c; }
 
 /* ---------- campaign screen (mockup v3, layout A): chronicle column over the frozen stage map ---------- */
-#cmap { position: absolute; left: 0; top: 0; bottom: 0; width: 370px; zoom: var(--ui); z-index: 2; padding: 76px 36px 30px; display: flex; flex-direction: column; gap: 16px;
-  background: linear-gradient(90deg, rgba(232,234,228,.97) 0%, rgba(232,234,228,.94) 72%, rgba(232,234,228,0) 100%); color: var(--ink); }
+/* 470px box, 300px of text: solid paper to 74% (past the text), then a 120px fade into the fog (#132) */
+#cmap { position: absolute; left: 0; top: 0; bottom: 0; width: 470px; zoom: var(--ui); z-index: 2; padding: 76px 134px 30px 36px; display: flex; flex-direction: column; gap: 16px;
+  background: linear-gradient(90deg, rgba(232,234,228,.97) 0%, rgba(232,234,228,.95) 74%, rgba(232,234,228,0) 100%); color: var(--ink); }
 #cmap.hidden { display: none; }
 #cmap { overflow-y: auto; }
 /* short screens (phones in landscape): a tighter column so the button stays on screen */
 @media (max-height: 520px) {
-  #cmap { width: 300px; padding: 58px 20px 12px; gap: 8px; }
+  #cmap { width: 380px; padding: 58px 100px 12px 20px; gap: 8px; }
   .cm-year { font-size: 28px; } .cm-tide { margin-top: 4px; font-size: 11px; }
   .cm-lore { font-size: 12px; line-height: 1.35; } .cm-clock b { font-size: 22px; } .cm-stats b { font-size: 17px; }
   .cm-hint { display: none; } .cm-btns { margin-top: auto; } .cm-go { padding: 8px 18px; font-size: 13px; }
@@ -502,7 +503,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .cm-stats b { display: block; font-size: 22px; font-weight: 600; }
 .cm-hint { margin: auto 0 0; font-size: 12px; color: #6a7478; letter-spacing: .5px; }
 .cm-btns { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.cm-go { padding: 12px 26px; color: #f0f0ea; text-transform: uppercase; letter-spacing: 3px; font-weight: 600; font-size: 16px; cursor: pointer; position: relative; isolation: isolate; border: 0; background: none; font-family: inherit; }
+.cm-go { padding: 12px 26px; color: #f0f0ea; text-transform: uppercase; letter-spacing: 3px; font-weight: 600; font-size: 16px; cursor: pointer; position: relative; isolation: isolate; border: 0; background: none; box-shadow: none; outline: none; font-family: inherit; }   /* no box edge around the ink blob (#131) */
 .cm-go::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--ink); filter: blur(3px); border-radius: 58% 42% 55% 45% / 46% 60% 40% 54%; }
 .cm-go:hover::before { background: #2f74d6; }
 .cm-abandon { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 12px; letter-spacing: 1px; color: #6a7478; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
@@ -512,7 +513,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 /* upgrades / war council open on the campaign screen: the column steps aside for the panel */
 #cmap { transition: opacity .3s; }
 #battle.shop-open #cmap { opacity: 0; pointer-events: none; }
-#battle.cmap-open #battle-canvas { transform: translateX(calc(170px * var(--ui, 1))); }
+#battle.cmap-open #battle-canvas { transform: translateX(calc(200px * var(--ui, 1))); }   /* clears the wider column */
 #battle.cmap-open.shop-open #battle-canvas { transform: translateX(-25%) scale(0.56); }
 
 /* desktop tune panel */
