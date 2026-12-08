@@ -1,6 +1,6 @@
 // unit figures: the foglet (troop figure) drawn in several kits and looks, and cached map sprites
-import { hexToRgb, shade, css } from './colors.js?v=192';
-import { mix } from './viewprep.js?v=192';
+import { hexToRgb, shade, css } from './colors.js?v=193';
+import { mix } from './viewprep.js?v=193';
 
 const unitCache = new Map();
 // one foglet (the troop figure), feet at (mx, my), sc = size (1 = the 5 x 8 map figure); also drawn

@@ -1,14 +1,14 @@
 // campaign screens: the world campaign map (regions, attack) and the idle campaign's start screen
 // (cmap: frozen map with light fog, your tile pulses, the chronicle column). state lives here;
 // main.js hands in what it owns through initCampaignUi
-import { factionColors, factionNames } from './config.js?v=192';
-import { Campaign } from './campaign.js?v=192';
-import { MapView, hexToRgb, shade, label } from './render.js?v=192';
-import { capitalObelisk } from './structures.js?v=192';
-import { outlineLoops } from './outline.js?v=192';
-import { stageSpec, idleCfg } from './idle.js?v=192';
-import { sfx } from './audio.js?v=192';
-import { track } from './analytics.js?v=192';
+import { factionColors, factionNames } from './config.js?v=193';
+import { Campaign } from './campaign.js?v=193';
+import { MapView, hexToRgb, shade, label } from './render.js?v=193';
+import { capitalObelisk } from './structures.js?v=193';
+import { outlineLoops } from './outline.js?v=193';
+import { stageSpec, idleCfg } from './idle.js?v=193';
+import { sfx } from './audio.js?v=193';
+import { track } from './analytics.js?v=193';
 
 const $ = (id) => document.getElementById(id);
 const colors = factionColors.map(hexToRgb);
