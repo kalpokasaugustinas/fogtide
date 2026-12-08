@@ -1,5 +1,5 @@
-# idle economy ui test (headless): land depletion, the quiet (fog closes in) rule, boss Mist drop,
-# Mist upgrades, the menu hub (no fog horn: nothing is earned offline; old horn levels refunded).
+# idle economy ui test (headless): land depletion, faith fade (dry Fogbound land), boss + obelisk Mist,
+# Mist upgrades, the menu after a run (no fog horn: nothing is earned offline; old horn levels refunded).
 # usage: python tools/idle_economy_test.py [screenshot_dir]
 import socket
 import subprocess
@@ -34,7 +34,7 @@ try:
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1280, "height": 720})
-        page.add_init_script("localStorage.setItem('frontlines.tutorial', '1')")
+        page.add_init_script("localStorage.setItem('frontlines.tutorial', '1'); localStorage.setItem('fogtide.campaignTutorial', '1')")
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
         page.goto(f"http://localhost:{port}/index.html?test")
@@ -44,6 +44,8 @@ try:
         check(not page.is_visible("#idle-hub"), "hub hidden before idle was ever played")
         page.click("#btn-idle")
         page.wait_for_timeout(2500)
+        page.click("#cm-go")   # the campaign screen comes first; its button starts the year
+        page.wait_for_timeout(500)
         page.evaluate("__fl.skipCountdown()")
 
         # land depletion: a tile that already raised (limit - 1) grows by 1 at most, then stops
@@ -55,26 +57,30 @@ try:
         page.wait_for_timeout(400)
         page.screenshot(path=str(out / "eco-land.png"))
 
-        # quiet rule: nobody marching for 30 game s -> decided by the bigger army
+        # faith fade (replaced the old quiet rule): a Fogbound tile whose land ran dry loses 1% of its
+        # foglets per game second; one with land left keeps them
         r = page.evaluate("""(() => { const b = __fl.battle; for (const f of b.factions) if (f.ai) f.think = 1e9, f.timer = 1e9;
-          b.armies = []; for (const s of b.segs) if (s.owner === 0) s.troops = 1e5;
-          for (let i = 0; i < 320 && b.state === 'running'; i++) { b.armies = []; b.step(0.1); }
-          return { state: b.state, closedIn: b.closedIn, t: Math.round(b.quiet) }; })()""")
-        check(r["state"] == "won" and r["closedIn"], f"fog closes in after 30 s quiet, bigger army wins ({r})")
-        page.wait_for_timeout(7500)   # stage card + zoom-out to stage 2
+          const [dry, fresh] = b.segs.filter((s) => s.owner > 0);
+          dry.troops = 1000; dry.raised = b.landLimit(dry);
+          if (fresh) { fresh.troops = fresh.cap; fresh.raised = 0; }
+          for (let i = 0; i < 10; i++) { b.armies = []; b.step(0.1); }
+          return { dry: dry.troops, fresh: fresh ? fresh.troops / fresh.cap : 1, quietEnd: b.quietEnd }; })()""")
+        check(abs(r["dry"] - 1000 * (1 - 0.01 * 0.1) ** 10) < 1 and r["fresh"] >= 1 - 1e-9 and r["quietEnd"] == 0, f"dry Fogbound land fades 1%/s, fresh land does not, no quiet rule ({r})")
 
-        # boss: jump to stage 10, win -> Mist
+        # boss: jump to stage 10, win -> Mist: 1 for the boss + 3 per Fogbound chief's obelisk (2 rivals) on the first clear
         page.evaluate("(() => { __fl.idle.stage = 10; })()")
-        page.evaluate("__fl.startIdle()")
+        page.evaluate("__fl.startIdle(false)")
         page.wait_for_timeout(2500)
+        page.evaluate("__fl.skipCountdown()")
         badge = page.text_content("#stage")
+        bots = page.evaluate("__fl.battle.factions.length - 1")
         page.click("#test-win")
         page.wait_for_timeout(600)
-        r = page.evaluate("({ mist: __fl.idle.mist, stage: __fl.idle.stage, toast: document.querySelector('#toast').textContent, puffs: document.querySelectorAll('.fog-puff').length })")
-        check("👑" in badge and r["mist"] == 1 and r["stage"] == 11 and "Mist" in r["toast"], f"boss stage 10 drops 1 Mist ({badge} {r})")
+        r = page.evaluate("({ mist: __fl.idle.mist, stage: __fl.idle.stage, band: document.querySelector('.year-band')?.textContent ?? '', puffs: document.querySelectorAll('.fog-puff').length })")
+        check(badge.startswith("Boss") and bots == 2 and r["mist"] == 1 + 3 * bots and r["stage"] == 11 and "Mist" in r["band"] and "Boss defeated" in r["band"], f"boss year 10 pays 1 Mist + 3 per obelisk ({badge} {r})")
         check(r["puffs"] > 0, f"fog puffs fly into the upgrade button ({r['puffs']})")
         page.screenshot(path=str(out / "eco-boss.png"))
-        page.wait_for_timeout(6000)
+        page.wait_for_function("!__fl.zooming && __fl.battle.state === 'running' && !document.querySelector('.year-band')", timeout=30000)   # Mist pour + zoom-out done
 
         # Mist upgrade: open the requirements of mist blades, buy it with Mist, attack x1.1 more
         r = page.evaluate("""(() => { const id = __fl.idle; Object.assign(id.levels, { atk: 6, march: 2, conscription: 1, def: 2, walls: 1, archers: 2, plunder: 1 });
@@ -83,18 +89,22 @@ try:
         check(r["ok"] and abs(r["ratio"] - 1.1) < 1e-9 and r["mist"] == 4, f"mist blades costs 1 Mist, attack x1.1 ({r})")
         page.click("#idle-shop-btn", force=True)
         page.wait_for_timeout(400)
+        page.click(".shop-tabs button[data-tab='lg']")   # Mist nodes live in the Legacy tab
+        page.wait_for_timeout(300)
         page.click(".node[data-id='mistveil']")
         page.screenshot(path=str(out / "eco-tree-mist.png"))
         check(page.is_visible(".node.mist") and "Mist" in page.text_content("#shop-fogs"), "mist nodes and Mist balance shown in the tree")
-        page.click("#shop-close")
+        page.keyboard.press("Escape")   # close the shop (Esc = its Close button)
+        page.wait_for_timeout(500)
 
-        # fog horn removed (no offline Fog): back on the menu, the hub shows only the bank
+        # fog horn removed (no offline Fog): back on the menu there is no horn, and the Wisp / Mist
+        # hub stays hidden (the counters live in the campaign now)
         page.click("#battle-quit")
         page.wait_for_timeout(300)
         if page.is_visible("#leave-go"):
             page.click("#leave-go")
         page.wait_for_timeout(1200)
-        check(page.is_visible("#idle-hub") and page.query_selector("#hub-horn") is None, "menu hub has no fog horn")
+        check(page.is_visible("#btn-idle") and not page.is_visible("#idle-hub") and page.query_selector("#hub-horn") is None, "menu: no fog horn, no Wisp / Mist hub")
         # an old save that owned horn 2 + deep horn 1 gets their Fog back (600 + 1500 + 7500) and loses the levels
         r = page.evaluate("""(() => { const I = __fl.idle.constructor, a = new I({ fogs: 100, levels: { fog: 2, wells: 1, horn: 2, deephorn: 1 }, hornAt: 1, hornStored: 5 });
           return { fogs: a.fogs, horn: a.lvl('horn'), deep: a.lvl('deephorn') }; })()""")
@@ -116,3 +126,4 @@ finally:
 
 print("errors:", errors or "none")
 print("FAILED:" if fails or errors else "all passed", fails or "")
+sys.exit(1 if fails or errors else 0)
