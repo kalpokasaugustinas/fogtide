@@ -1,21 +1,22 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=181';
-import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=181';
-import { initAnalytics, track } from './analytics.js?v=181';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=181';
-import { Battle } from './battle.js?v=181';
-import { personalities } from './ai.js?v=181';
-import { campaign, cv, setPicked, getCmap, paintCampaign, drawCampaign, openCmap, closeCmap, cmapGo, drawCmap, obelisksLit, ordinal, initCampaignUi } from './campaignui.js?v=181';
-import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=181';
-import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets, archerYear } from './idle.js?v=181';
-import { drawGeneral } from './generals.js?v=181';
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=181';
-import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=181';
-import { previewBuildings, capitalObelisk } from './structures.js?v=181';
-import { initTune, tuneChanges } from './tune.js?v=181';
-import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, saveCheats, quickWins, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=181';
-import { initFogNoise } from './fogui.js?v=181';
-import { outlineLoops } from './outline.js?v=181';
+import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=182';
+import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=182';
+import { initAnalytics, track } from './analytics.js?v=182';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=182';
+import { Battle } from './battle.js?v=182';
+import { personalities } from './ai.js?v=182';
+import { campaign, cv, setPicked, getCmap, paintCampaign, drawCampaign, openCmap, closeCmap, cmapGo, drawCmap, obelisksLit, ordinal, initCampaignUi } from './campaignui.js?v=182';
+import { idle, fogLog, mistShown, floodSkip, initIdleUi, resetIdleCounters, loadIdle, setPrepCalm, applyCheats, autoAdvance, autoOn, clearIdleBattle, endIdleStage, fullAuto, idleIntro, idleTick, lightObelisks, preloadIdleNext, saveIdleBattle, startIdle, trackIdleRun, takePrep, refreshIdlePlayer } from './idleui.js?v=182';
+import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=182';
+import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets, archerYear } from './idle.js?v=182';
+import { drawGeneral } from './generals.js?v=182';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=182';
+import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=182';
+import { previewBuildings, capitalObelisk } from './structures.js?v=182';
+import { initTune, tuneChanges } from './tune.js?v=182';
+import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, saveCheats, quickWins, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=182';
+import { initFogNoise } from './fogui.js?v=182';
+import { outlineLoops } from './outline.js?v=182';
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
 const $ = (id) => document.getElementById(id);
@@ -73,6 +74,48 @@ document.addEventListener('click', (e) => { const b = e.target.closest?.('#menu 
 
 // ---------- campaign screens: js/campaignui.js ----------
 initCampaignUi({ getBattle: () => battle, getBv: () => bv, getIdle: () => idle, startBattle: (...a) => startBattle(...a), withLoading: (f) => withLoading(f), tideLeft: () => tideLeft(), flash: (...a) => flash(...a), idleIntro: () => idleIntro(), closeShop: () => closeShop(), clearIdleBattle: () => clearIdleBattle(), trackIdleRun: (r) => trackIdleRun(r), startIdle: (s) => startIdle(s) });
+initIdleUi({
+  get battle() { return battle; },
+  get bv() { return bv; },
+  get mode() { return mode; },
+  get screen() { return screen; },
+  get zooming() { return zooming; },
+  get lastStart() { return lastStart; },
+  get nextMap() { return nextMap; },
+  get fxs() { return fxs; },
+  get cam() { return cam; },
+  get idleTideCard() { return idleTideCard; }, set idleTideCard(v) { idleTideCard = v; },
+  get key() { return key; }, set key(v) { key = v; },
+  get countdown() { return countdown; }, set countdown(v) { countdown = v; },
+  boostFor: (...a) => boostFor(...a),
+  campaignStatsHtml: (...a) => campaignStatsHtml(...a),
+  closeShop: (...a) => closeShop(...a),
+  drawUnits: (...a) => drawUnits(...a),
+  dress: (...a) => dress(...a),
+  flash: (...a) => flash(...a),
+  fogFlow: (...a) => fogFlow(...a),
+  gpuStep: (...a) => gpuStep(...a),
+  layoutCenter: (...a) => layoutCenter(...a),
+  makeBattle: (...a) => makeBattle(...a),
+  mapKey: (...a) => mapKey(...a),
+  mapOpts: (...a) => mapOpts(...a),
+  mapReady: (...a) => mapReady(...a),
+  preloadMap: (...a) => preloadMap(...a),
+  showEnd: (...a) => showEnd(...a),
+  startBattle: (...a) => startBattle(...a),
+  styleFor: (...a) => styleFor(...a),
+  syncIdleButtons: (...a) => syncIdleButtons(...a),
+  testWin: (...a) => testWin(...a),
+  themeOf: (...a) => themeOf(...a),
+  tideLeft: (...a) => tideLeft(...a),
+  tileBox: (...a) => tileBox(...a),
+  unitLook: (...a) => unitLook(...a),
+  updateIdleHud: (...a) => updateIdleHud(...a),
+  wearProfile: (...a) => wearProfile(...a),
+  withdrawLook: (...a) => withdrawLook(...a),
+  workerPaint: (...a) => workerPaint(...a),
+  zoomOut: (...a) => zoomOut(...a),
+});
 
 // ---------- battle screen ----------
 let battle = null, bv = null, mode = 'skirmish', regionId = -1;
@@ -208,7 +251,7 @@ function startBattle(setup, m, rid = -1, made = null) {
   // idle: only the first stage of a run counts down; later stages roll straight on after the zoom-out
   countdown = autoOn() || (m === 'idle' && idle.stage > 1) ? 0 : 3; goFlash = 0;
   numScale = m === 'idle' ? idle.scale : 1;
-  idleKilled = 0; idleEarned = 0; fogLog = []; idleBT = 0; closeCmap();
+  resetIdleCounters(); closeCmap();
   const theme = themeOf(setup);
   if (!bv) { bv = new MapView($('battle-canvas'), map, theme); bv.fitIsland = true; bv.size = 0; bv.resize(); } else if (bv.map !== map) bv.setMap(map, theme);   // fitIsland: the island fills the screen
   bv.prewarm(battle.factions.map((f) => colors[f.color]), 0.16);
@@ -1413,500 +1456,12 @@ function zoomOut(next = { save: () => expedition.save(), setup: () => expedition
       setSpeed(speed);
       boostLock = false;
       focusHome(1 / mapScale(battle.map));
-      prepCalm = performance.now() + 2500;   // glide (0.7 s) and the battle settling in first
+      setPrepCalm(performance.now() + 2500);   // glide (0.7 s) and the battle settling in first
     };
     requestAnimationFrame(tick);
   }, 0));
 }
 
-// ---------- idle mode (js/idle.js): endless zoom-out, Fog from defeated foglets buys upgrades ----------
-let idle = null, idleKilled = 0, idleSaveT = 0, idleBT = 0;   // idleBT = battle time already on the campaign clock
-// Fog rate for the top bar (like the foglets' +/s): Fog earned in this battle from beaten foglets and
-// fog wells, sampled every 0.5 game s; the rate is the average over the last 10 game s
-let idleEarned = 0, fogLog = [];
-const idleMilestones = new Set([2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 75, 100, 150, 200]);   // analytics: stage reached
-
-// menu / new run. a run saved mid-way (closed tab) picks up at the start of its stage
-// idle: as soon as a stage's battle exists, the next stage's map starts building in the worker. the
-// outline stamp only depends on this map, so it is known now; the win reuses seed + stamp
-let idleNext = null;   // { stage, seed }
-function preloadIdleNext() {
-  if (mode !== 'idle' || !battle) return;
-  idleNext = { stage: idle.stage + 1, seed: Math.floor(Math.random() * 1e9) };
-  const m = battle.map;
-  setTimeout(() => tileBox(m), 4000);   // for this stage's zoom-out, after its start-up frames
-  const setup = idle.setup(islandShape(battle), idleNext.seed, idleNext.stage);
-  preloadMap(setup);
-  // a new climate's fog texture (cached per climate) is made now, not during the zoom-out
-  setTimeout(() => cloudTexture(themes[setup.theme] ?? themes.summer), 3000);
-  prepareNext(setup, nextMap.ready);
-}
-
-// the next idle stage, prepared while this one is played: its battle and a hidden map view with
-// every outline, layer and tile sprite, built ~2 ms per frame. the zoom-out then only swaps it in
-// (MapView.adopt). a stage won before it is done finishes the rest at a faster pace behind the
-// zoom-out. nextPrep = { stage, seed, setup, battle, view, gen, done, budget, onDone }
-let nextPrep = null, prepBox = null;
-// no background prep before this time (performance.now ms): set at a stage change, so the prep never
-// competes with the zoom-out, the camera glide or the battle's first seconds for the gpu
-let prepCalm = 0;
-function prepareNext(setup, mapReadyP) {
-  if (nextPrep) nextPrep.cancelled = true;
-  const job = nextPrep = { stage: idleNext.stage, seed: idleNext.seed, setup, battle: null, view: null, done: false, cancelled: false, pumping: false, budget: 2, onDone: null, mapReady: mapReadyP };
-  job.gen = prepSteps(job);
-  mapReadyP.then(() => setTimeout(() => pumpPrep(job), 1500));   // after the stage's own start-up work
-}
-function* prepSteps(job) {
-  const { setup } = job;
-  job.mapKey = mapKey(mapOpts(setup));   // the worker keeps this map for the paint job
-  job.battle = makeBattle(setup);   // takes the worker's map (fair starts + outlines done there)
-  yield 'battle';
-  // hidden container the size of the camera layer, so the view sizes itself like the live one
-  if (!prepBox) { prepBox = document.createElement('div'); prepBox.setAttribute('aria-hidden', 'true'); Object.assign(prepBox.style, { position: 'fixed', left: '-100000px', top: '0', visibility: 'hidden', pointerEvents: 'none' }); document.body.appendChild(prepBox); }
-  prepBox.style.width = $('cam').clientWidth + 'px'; prepBox.style.height = $('cam').clientHeight + 'px';
-  prepBox.textContent = '';
-  const c = document.createElement('canvas');
-  prepBox.appendChild(c);
-  const v = new MapView(c, job.battle.map, themeOf(setup), null, { headless: true });
-  v.fitIsland = true;
-  v.boost = boostFor(1 / mapScale({ detail: setup.detail }));   // the resolution the new map is shown at
-  yield* v.setMapSteps(job.battle.map, themeOf(setup));
-  yield 'resized';
-  v.paint(styleFor(job.battle));
-  // the drawing itself (static layers, every tile sprite) runs in the map worker; here its bitmaps
-  // are only uploaded, ~1 M px per frame. no worker / an error: drawn here in slices instead
-  const cols = job.battle.factions.map((f) => colors[f.color]);
-  let res;
-  // (the worker's copy of the map must be the one shown: not when the battle reshaped it)
-  (job.battle.map.outlines ? workerPaint(job.mapKey, themeOf(setup), v, cols, 0.16) : Promise.resolve(null)).then((r) => { res = r; });
-  while (res === undefined) yield 'wait';
-  if (res && res.size === v.size && res.dpr === v.dpr) yield* v.takePaintSteps(res);
-  yield* v.prepSteps();
-  // gpu: each composite drawn once into a 1 px canvas, so the gpu rasterises it now (one per
-  // frame), not all at once on the reveal's first frame
-  const probe = document.createElement('canvas').getContext('2d');
-  for (const L of [v.under, v.layerGround, v.layerOwner, v.layerObjects]) { if (L) probe.drawImage(L, 0, 0, 1, 1); yield 'gpu probe'; }
-  // the sprites startBattle's prewarm would make right after the swap (all sides' overlays, trees)
-  yield* v.warmSteps(job.battle.factions.map((f) => colors[f.color]), 0.16);
-  // troop figures at the new map's scale: their places per tile (a tile per step), then one hidden
-  // draw of the units makes their sprites
-  const { sp } = unitLook(v, job.battle);
-  for (const s of job.battle.segs) { v.troopSpots(s.id, sp); yield 'troops'; }
-  const scratch = document.createElement('canvas').getContext('2d');
-  drawUnits(scratch, v, job.battle, 0, true);   // numbers too: their badges are cached per size
-  yield 'units';
-  // the canvas itself drawn once (its gpu surface is made now, not on its first frame in the page)
-  v.drawBase();
-  yield 'gpu canvas';
-  // the new climate's fog texture decoded now, not when the zoom-out puts it on the fog layers
-  job.fogImg = new Image();
-  job.fogImg.src = cloudTexture(v.theme);
-  job.fogImg.decode?.().catch(() => {});
-  job.view = v;
-}
-// run the job budget ms per frame (after each paint) until done; stops when cancelled or idle mode is left
-function pumpPrep(job) {
-  if (job.done || job.cancelled || job.pumping) return;
-  job.pumping = true;
-  const tick = () => requestAnimationFrame(() => setTimeout(() => {
-    if (job.cancelled || mode !== 'idle') { job.pumping = false; job.cancelled = true; return; }
-    // stage change running: wait (unless the zoom-out itself is waiting for this job)
-    if (!job.onDone && (zooming || performance.now() < prepCalm)) { tick(); return; }
-    const t0 = performance.now();
-    while (performance.now() - t0 < job.budget) { const r = job.gen.next(); if (r.done) { job.done = true; break; } if (gpuStep(r.value)) break; }
-    if (job.done) { job.pumping = false; job.onDone?.(); } else tick();
-  }, 0));
-  tick();
-}
-// a battle prepared during the last stage: your side gets the upgrades bought since (mods, camp size)
-function refreshIdlePlayer(b) {
-  const f = b.factions[0], s = b.segs[f.capitalSeg], troops = idle.val('start');
-  f.mods = idle.mods();
-  if (s?.capital) { s.troops = Math.min(s.cap, troops); f.reserve = Math.max(0, troops - s.cap); }
-  b.updateGrowth();
-}
-// the prepared next stage for this seed, finished first if needed (null = not prepared: build anew)
-function takePrep(stage, seed) {
-  const job = nextPrep;
-  if (!job || job.cancelled || job.stage !== stage || job.seed !== seed) return null;
-  nextPrep = null;
-  if (job.done) return Promise.resolve(job);
-  return new Promise((res) => {
-    job.budget = 6;   // behind the zoom-out: faster
-    job.onDone = () => res(job);
-    job.mapReady.then(() => pumpPrep(job));   // its first step needs the worker's map
-  });
-}
-
-// screen = open the campaign screen first (from the menu, a new campaign); false = straight into
-// the stage (retry after a loss)
-function startIdle(screen = true) {
-  track('play-campaign');
-  idle = idle ?? Idle.load();
-  idle.cheatPower = cheatsOn ? cheats.power : 1;   // desktop tune panel
-  const saved = resumeIdleBattle();
-  if (!saved) clearIdleBattle();
-  startBattle(saved?.setup ?? idle.setup(), 'idle', -1, saved?.made ?? null);
-  if (saved) { idleKilled = battle.stats.killed; idleBT = battle.time; countdown = 0; }   // kills / years already counted
-  if (screen) { openCmap(); return; }
-  if (idle.stage > 1) flash(`🌫️ Year ${idle.stage}`, 1800);
-  idleIntro();
-}
-
-// ---------- exact battle save (campaign) ----------
-// withdraw, closing the window (or the exe) and every 5 s keep the running stage exactly as it is;
-// back in the campaign it continues from there (same map, foglets, armies, buildings, clock)
-const battleKey = 'fogtide.battle';
-function saveIdleBattle() {
-  if (mode !== 'idle' || !battle || battle.state !== 'running' || zooming || !lastStart) return;
-  const setup = lastStart[0], st = setup.stamp;
-  const packed = { ...setup, stamp: st ? { n: st.n, bits: Array.from(st.data).join('') } : null };
-  try { localStorage.setItem(battleKey, JSON.stringify({ v: 1, campaign: idle.campaign, stage: idle.stage, pre: battle.preStarts, setup: packed, snap: battle.snapshot() })); } catch { /* storage full or blocked: the stage starts over */ }
-}
-function clearIdleBattle() { try { localStorage.removeItem(battleKey); } catch { /* blocked */ } }
-// the saved battle for this campaign stage, rebuilt (null = none, or it doesn't fit any more)
-function resumeIdleBattle() {
-  let sv = null;
-  try { sv = JSON.parse(localStorage.getItem(battleKey)); } catch { /* broken save */ }
-  if (!sv || sv.v !== 1 || sv.campaign !== idle.campaign || sv.stage !== idle.stage) return null;
-  try {
-    const setup = sv.setup;
-    if (setup.stamp) setup.stamp = { n: setup.stamp.n, data: Uint8Array.from(setup.stamp.bits, (c) => +c) };
-    const map = generateMap(mapOpts(setup));
-    if (sv.pre) {   // the worker picked the starts: pick them the same way
-      const first = setup.factions[0]?.capital && map.stampSeg >= 0 ? map.stampSeg : -1;
-      map.starts = spreadStarts(map, setup.factions.length, rng(setup.seed ^ 0x51a7), first);
-      equalizeStarts(map, map.starts, first);
-    }
-    dress(setup.factions, setup.seed);
-    const b = new Battle(map, setup);
-    if (!b.restore(sv.snap)) return null;
-    b.factions[0].mods = idle.mods(); b.updateGrowth();   // upgrades bought since
-    wearProfile(b.factions); wearProfile(setup.factions);   // the commander look may have changed since
-    return { setup, made: b };
-  } catch (e) { console.warn('battle save not restored', e); return null; }
-}
-addEventListener('pagehide', () => { if (mode === 'idle' && screen === 'battle' && idle) { saveIdleBattle(); idle.save(); } });
-addEventListener('beforeunload', () => { if (mode === 'idle' && screen === 'battle' && idle) { saveIdleBattle(); idle.save(); } });
-
-
-// ---------- desktop tune panel (exe, or ?cheats): stronger foglets, instant / auto win, faster years ----------
-const cheatsOn = desktop || /[?&]cheats(=|&|$)/.test(location.search);
-function applyCheats() {
-  if (!idle) return;
-  idle.cheatPower = cheatsOn ? cheats.power : 1;
-  if (mode === 'idle' && battle) { battle.factions[0].mods = idle.mods(); battle.updateGrowth(); }
-  $('ch-power-v').textContent = `x${cheats.power}`;
-  $('ch-clock-v').textContent = `x${cheats.clock}`;
-  $('ch-auto').checked = cheats.autoWin;
-}
-if (cheatsOn) {
-  $('cheat-btn').classList.remove('hidden');
-  $('cheat-btn').onclick = () => { $('cheats').classList.toggle('hidden'); applyCheats(); };
-  $('ch-close').onclick = () => $('cheats').classList.add('hidden');
-  $('ch-power').oninput = (e) => { cheats.power = +e.target.value; saveCheats(); applyCheats(); };
-  $('ch-clock').oninput = (e) => { cheats.clock = [1, 2, 5, 10, 30, 60][+e.target.value]; saveCheats(); applyCheats(); };
-  $('ch-auto').onchange = (e) => { cheats.autoWin = e.target.checked; saveCheats(); };
-  $('ch-win').onclick = () => testWin();
-  $('ch-years').onclick = () => { if (idle) { idle.clock = Math.min(idleCfg.years * 60 - 1, idle.clock + 600); idle.save(); flash(`⏳ Fog Tide in ${tideLeft()}`); } };
-  $('ch-power').value = cheats.power;
-  $('ch-clock').value = Math.max(0, [1, 2, 5, 10, 30, 60].indexOf(cheats.clock));
-}
-
-// boss / other player's army: say so when the stage starts
-function idleIntro() {
-  const f = battle.factions.find((x) => x.boss || x.ghost);
-  if (f?.boss) flash('👑 Boss year: one rival is much stronger · year bonus x3', 2600);
-  else if (f?.ghost) flash(`👤 ${f.name}'s army (sample profile) · Wisp x2 this year`, 2600);
-}
-
-// every frame of a running idle battle: Fog for newly defeated foglets (fights and arrows) and
-// for the foglets on your tiles (wisp wells), a save every 5 s
-function idleTick(dt) {
-  if (dt > 0) {
-    const d = battle.time - idleBT;
-    idleBT = battle.time;
-    if (d > 0) idle.clock += d * (cheatsOn ? cheats.clock : 1);
-    if (idle.secsLeft <= 0 && battle.state === 'running') { tideComes(); return; }
-    if (cheatsOn && cheats.autoWin && battle.time > 2 && battle.state === 'running') testWin();
-  }
-  const k = battle.stats.killed, f0 = idle.fogs;
-  if (k > idleKilled) { idle.earn(idle.fogsFor(k - idleKilled)); idleKilled = k; }
-  if (dt > 0 && idle.lvl('wells')) idle.earn(idle.wellFogs(heldFoglets(battle), dt * rules.timeScale));
-  idleEarned += idle.fogs - f0;
-  const last = fogLog[fogLog.length - 1];
-  if (!last || battle.time - last[0] >= 0.5) {
-    fogLog.push([battle.time, idleEarned]);
-    while (fogLog.length > 2 && battle.time - fogLog[1][0] >= 10) fogLog.shift();
-  }
-  idleSaveT -= dt;
-  if (idleSaveT <= 0) { idle.save(); saveIdleBattle(); idleSaveT = 5; }
-}
-
-// ---------- full auto (tuning panel: testing.autoPlay, or ?autoplay) ----------
-// a bot plays your side (your idle upgrades / perks still apply), idle buys the cheapest upgrades,
-// and end cards move on by themselves (perk pick, play again, new run), so a test runs hands-off
-let autoBuyT = 0;
-function autoOn() { return autoplay || testing.autoPlay === 1; }   // hoisted: startBattle uses it
-function fullAuto(dt) {
-  const me = battle.factions[0], on = autoOn() && mode !== 'tutorial';
-  if (on && !me.ai) Object.assign(me, { ai: true, think: me.think ?? 1.5, personality: me.personality ?? personalities.aggressive, timer: 0 });
-  else if (!on && me.ai && !autoplay) me.ai = false;   // switched off: your side is yours again
-  if (on && mode === 'idle' && (autoBuyT -= dt) <= 0) { autoBuyT = 1; autoBuy(); }
-}
-// idle: buy the cheapest affordable upgrade until nothing is affordable (fog and mist alike)
-function autoBuy() {
-  for (let n = 0; n < 100; n++) {
-    const open = upgrades.filter((u) => idle.canBuy(u.id)).sort((a, b) => idle.cost(a.id) / (idle.wallet(a.id) || 1) - idle.cost(b.id) / (idle.wallet(b.id) || 1));
-    if (!open.length || !idle.buy(open[0].id)) break;
-  }
-  if (battle && screen === 'battle') { battle.factions[0].mods = idle.mods(); battle.updateGrowth(); }
-  idle.save();
-  syncIdleButtons();
-}
-// end card shown while full auto is on: pick a perk / play again / start a new run after a short look
-function autoAdvance() {
-  if (!autoOn() || mode === 'tutorial') return;
-  setTimeout(() => {
-    if (!autoOn() || screen !== 'battle' || $('end').classList.contains('hidden')) return;
-    const perk = $('end-perks').querySelector('.perk');
-    if (perk) { perk.click(); return; }
-    if (mode === 'idle') { autoBuy(); closeShop(); }
-    if (!$('end-retry').classList.contains('hidden')) $('end-retry').click();
-  }, 2500);
-}
-// growth slider moved: running battle picks up the new growth at once
-addEventListener('tune', () => { if (battle) battle.updateGrowth(); });
-
-let mistShown = null;
-// page position of a point (css px) on the battle canvas, with the camera zoom / pan applied
-function mapToPage(px, py) {
-  const w = $('battle-wrap'), o = layoutCenter(w), c = bv.canvas;
-  return { x: o.x - w.offsetWidth / 2 + cam.x + cam.z * (c.offsetLeft + px), y: o.y - w.offsetHeight / 2 + cam.y + cam.z * (c.offsetTop + py) };
-}
-// boss win: the boss's obelisks flare one by one, each pours its share of the Mist (sparks fly into
-// the Mist badge, which counts up as they land) and shows "+n 💠" above it. returns the time it takes
-// the stage is cleared: the obelisks light up (your own first, then the Fogbound chiefs' ones), each
-// with a beam of light and a ring on the ground. returns the ms the sequence takes
-function lightObelisks() {
-  if (!battle.capObelisks) return 0;
-  const home = battle.factions[0].capitalSeg;
-  const ids = battle.segs.filter((sg) => sg.capital && sg.building === 'capital').map((sg) => sg.id).sort((a, b) => (b === home) - (a === home));
-  const now = performance.now(), step = 380;
-  battle.lit = true; battle.version++; key = '';   // the keeps repaint with lit obelisks
-  ids.forEach((id, i) => fxs.push({ kind: 'lit', id, born: now + i * step, life: 1.8 }));
-  if (ids.length) setTimeout(() => sfx.perk(), 120);
-  // then a wave of gold light runs out from your obelisk over the whole island and its coast glows:
-  // the land is safe. outline = every land cell (tiles, lakes, mountains)
-  const m = battle.map, g = m.grid, lab = (c) => (m.ids[c] >= 0 || m.terrain?.[c] ? 1 : 0);
-  const loops = outlineLoops((c) => lab(c) === 1, lab, g);
-  fxs.push({ kind: 'island', id: home >= 0 ? home : 0, born: now + 300 + ids.length * step * 0.6, life: 3.6, loops });
-  return 600 + ids.length * step + 2800;
-}
-
-function obeliskMist(mist) {
-  const obs = battle.segs.filter((s) => s.obelisk), target = $('idle-mist');
-  mistShown = idle.mist - mist;
-  updateIdleHud();   // badge visible (first boss) and showing the Mist before this win
-  const land = (n) => { if (mistShown === null) return; mistShown += n; if (mistShown >= idle.mist) mistShown = null; updateIdleHud(); };
-  if (!obs.length) { fogFlow($('toast'), target, 0, 4, () => land(mist)); return 900; }
-  const step = 550;
-  obs.forEach((s, i) => {
-    const share = Math.floor(mist / obs.length) + (i < mist % obs.length ? 1 : 0);
-    setTimeout(() => {
-      if (screen !== 'battle' || !bv) { land(share); return; }
-      s.drainAt = performance.now();
-      const [p] = bv.spots(s.id, 1, 0);
-      if (!p) { land(share); return; }
-      const at = mapToPage(p[0], p[1] - bv.u * 9.4);
-      floatText(`+${share} 💠`, at);
-      sfx.perk();
-      fogFlow(at, target, 0, Math.min(8, 2 + share), () => land(share));
-    }, 250 + i * step);
-  });
-  return 250 + obs.length * step + 1100;
-}
-// short rising "+n" label at a page point (css .float-text)
-function floatText(text, at) {
-  const el = document.createElement('b');
-  el.className = 'float-text';
-  el.textContent = text;
-  el.style.left = `${at.x}px`; el.style.top = `${at.y}px`;
-  document.body.appendChild(el);
-  setTimeout(() => el.remove(), 1400);
-}
-
-// campaign lost (#119, like mockups/campaign-loss.html option C, with the game's own fog): the storm
-// darkens the fog around the island, then a darker copy of the live fog layer, turning in step with it,
-// closes over the island from the edges until only your old keep's light is left; the light goes out
-// and done() shows the card. click / any key skips. the flood stays under the card until a new screen
-let floodSkip = null;
-function fogFlood(done) {
-  const wrap = bv.canvas.parentElement, src = bv.twirl?.[0], cap = battle.factions[0].capitalSeg, box = bv.boxes[cap];
-  if (!src || !box) { done(); return; }
-  document.querySelector('.fog-flood')?.remove();
-  wrap.style.setProperty('--storm-in', '2.5s');
-  bv.setStorm(true);
-  // the keep on screen, in wrap px (the canvas may be shifted / scaled by the camera)
-  const cr = bv.canvas.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), k = cr.width / Math.max(1, bv.canvas.clientWidth);
-  const kx = cr.left - wr.left + bv.sx((box[0] + box[2] + 1) / 2) * k, ky = cr.top - wr.top + bv.sy((box[1] + box[3] + 1) / 2) * k;
-  const far = Math.hypot(Math.max(kx, wr.width - kx), Math.max(ky, wr.height - ky)) + 300;
-  // a still box holds the mask (the hole stays on the keep); the fog copy inside it turns like the original
-  const flood = document.createElement('div');
-  flood.className = 'fog-flood';
-  const fog = src.cloneNode();
-  fog.className = 'fog-twirl a';
-  fog.style.backgroundColor = 'rgb(38, 44, 52)';
-  flood.appendChild(fog);
-  const light = document.createElement('i');
-  light.className = 'zoom-halo';
-  const lw = Math.max(80, (box[2] - box[0] + 1) * bv.scale * k * 1.6);
-  Object.assign(light.style, { left: kx + 'px', top: ky + 'px', width: lw + 'px', height: lw * 0.8 + 'px', opacity: '0', transition: 'opacity 0.8s' });
-  wrap.append(light, flood);
-  const [a0] = src.getAnimations(), [a1] = fog.getAnimations();
-  if (a0 && a1) a1.currentTime = a0.currentTime;   // same turn as the live layer
-  const hole = (r) => { flood.style.webkitMaskImage = flood.style.maskImage = `radial-gradient(circle at ${kx}px ${ky}px, transparent ${Math.max(0, r)}px, #000 ${Math.max(0.1, r + 260)}px)`; };   // r <= -260: fully closed
-  hole(far);
-  let finished = false, raf = 0;
-  const finish = () => {
-    if (finished) return;
-    finished = true; cancelAnimationFrame(raf); floodSkip = null;
-    removeEventListener('pointerdown', finish, true); removeEventListener('keydown', finish, true);
-    hole(-300); light.remove();
-    done();
-  };
-  floodSkip = finish;
-  addEventListener('pointerdown', finish, true); addEventListener('keydown', finish, true);
-  requestAnimationFrame(() => { light.style.opacity = '1'; });
-  const t0 = performance.now(), close = 3800, dark = 900;
-  const tick = (now) => {
-    const t = now - t0, q = Math.min(1, t / close), e = q * q * (3 - 2 * q);   // ease in-out
-    hole(far - e * (far - 30));
-    if (t > close) light.style.opacity = '0';
-    if (t > close + 300) hole(30 - ((t - close - 300) / dark) * 330);
-    if (t < close + 300 + dark) raf = requestAnimationFrame(tick); else finish();
-  };
-  raf = requestAnimationFrame(tick);
-}
-
-// year won (campaign): a dark ink band across the middle, like a line in a chronicle: the title,
-// then the loot items one by one (mockups/year-loot.html, option C). it fades before the zoom-out
-function yearBand(title, items, note = '') {
-  document.querySelector('.year-band')?.remove();
-  const band = document.createElement('div');
-  band.className = 'year-band';
-  band.innerHTML = `<div class="yb-in"><h2>${title}</h2><div class="yb-row">${items.filter(Boolean).map((it, i) =>
-    `<div class="yb-it" style="animation-delay:${0.45 + i * 0.3}s"><b class="${it.cls ?? ''}">${it.v}</b><span>${it.label}</span></div>`).join('')}</div>${note ? `<p>${note}</p>` : ''}</div>`;
-  $('battle').appendChild(band);
-  setTimeout(() => band.classList.add('out'), 2700);
-  setTimeout(() => band.remove(), 3300);
-}
-
-// stage over: a win zooms straight out to the next stage (no last stage: the clock ends a campaign); a loss
-// pushes you back 3 stages (Wisp, Mist, upgrades kept)
-function endIdleStage(won) {
-  idleTick(0);
-  const secs = battle.time / rules.timeScale;
-  if (won) {
-    clearIdleBattle();   // the stage is over: nothing to resume
-    closeShop();   // an open upgrade pane would hide the year-won band (#133)
-    idle.addYearStats(battle.stats);   // campaign totals (before win() moves to the next year)
-    const { bonus, mist, obelisks, boss } = idle.win(secs), stamp = islandShape(battle);
-    const litFor = lightObelisks();   // ms the light-up needs
-    if (idleMilestones.has(idle.stage)) track(`campaign-stage-${idle.stage}`);
-    if (boss) track(`campaign-boss-${idle.stage - 1}`);
-    idle.save();
-    const why = battle.closedIn;
-    yearBand(boss ? 'Boss defeated' : `Year ${idle.stage - 1} won`, [
-      { v: `+${fmtBig(bonus)}`, label: 'Wisp', cls: 'gold' },
-      mist && { v: `+${mist}`, label: 'Mist', cls: 'mist' },
-      obelisks && { v: obelisks, label: obelisks === 1 ? 'Obelisk lit' : 'Obelisks lit' },
-    ], why ? 'The fog closed in: your bigger army takes the land' : '');
-    sfx.perk();
-    bv.setStorm(false);   // the storm clears as the boss falls
-    const pour = mist ? obeliskMist(mist) : 0;   // ms the obelisks need to pour out the Mist
-    // the next stage's map has been building in the worker since this stage began (idleNext); the
-    // zoom-out uses the same seed, so startBattle finds it ready instead of generating it here
-    const seed = idleNext?.stage === idle.stage ? idleNext.seed : Math.floor(Math.random() * 1e9);
-    setTimeout(() => {
-      if (mode !== 'idle' || screen !== 'battle' || battle.state !== 'won') return;   // left meanwhile
-      zoomOut({ save: () => idle.save(), setup: () => idle.setup(stamp, seed), mode: 'idle', pre: () => takePrep(idle.stage, seed), ready: () => (nextPrep?.done && !nextPrep.cancelled && nextPrep.stage === idle.stage && nextPrep.seed === seed ? nextPrep : null), refresh: refreshIdlePlayer });
-      setTimeout(idleIntro, 5200);   // after the zoom-out
-    }, Math.max(1000 + pour, litFor));
-    return;
-  }
-  closeShop();
-  clearIdleBattle();
-  // a lost stage loses the campaign: the Fog takes the land and a new campaign begins at once.
-  // like the tide, Wisp and its upgrades fade; Mist, the Legacy tree and your generals stay
-  idle.addYearStats(battle.stats);
-  idle.runTime += secs;   // the lost year's time counts too
-  const n = idle.stage, run = idle.endCampaign();
-  idle.runTime = 0;
-  idle.save();
-  trackIdleRun(run);
-  track(`campaign-lost-${n}`);
-  idleTideCard = true;   // the button opens the new campaign's screen
-  fogFlood(() => lossCard(n, run));
-}
-// the campaign-lost card (after the fog flood)
-function lossCard(n, run) {
-  $('end-title').textContent = 'The Fog wins';
-  $('end-stats').innerHTML = `<p class="next-up">Your army falls in year <b>${n}</b>. The Fog takes the land and the campaign is lost.</p>`
-    + `<div class="score-box"><div class="score-total">🌫️ <b>${fmtBig(run.fogs)}</b> Wisp this campaign · <b>${idle.mist}</b> 💠 Mist kept</div></div>`
-    + `<p class="next-up">Wisp and its upgrades fade; Mist, the Legacy tree and your generals stay. The fight against the Fog begins again in year 1.</p>`
-    + `<p class="stats-h">This campaign</p>` + campaignStatsHtml(run);
-  $('end-perks').innerHTML = '';
-  $('end-retry').textContent = `▶ Begin year ${run.next}`;
-  $('end-retry').classList.remove('hidden');
-  $('end-continue').textContent = 'Menu';
-  $('end-continue').classList.remove('hidden');
-  withdrawLook();
-  showEnd(false, null);
-  $('end').classList.add('fog-lost');   // dark backdrop: the Fog has the land (pc.css)
-  setTrack('defeat');
-}
-
-// the 33 years are up mid-stage: the battle stops where it is and the Fog Tide card shows
-function tideComes() {
-  clearIdleBattle();
-  battle.state = 'tide'; battle.endShown = true;   // not a win or a loss: endBattle never runs
-  idle.runTime += battle.time / rules.timeScale;
-  idle.addYearStats(battle.stats);
-  endCampaignCard(0);
-}
-// the campaign is over (the 33-year clock ran out): Wisp, the Wisp tree and general promotions
-// reset, Mist, the Legacy tree and unlocked generals stay. the obelisk saves your land
-function endCampaignCard(secs) {
-  closeShop();
-  const run = idle.endCampaign();
-  idle.save();
-  trackIdleRun(run);
-  track(`campaign-tide-${run.campaign}`);
-  idleTideCard = true;
-  $('end-title').textContent = 'The Fog Tide';
-  $('end-stats').innerHTML = `<p class="next-up">The ${ordinal(run.campaign)} Fog Tide comes. Your obelisk holds it back from your land: ${run.cleared} year${run.cleared === 1 ? '' : 's'} won. Everything beyond is lost to the Fog again. For now.</p>`
-    + `<div class="score-box"><div class="score-total">🌫️ <b>${fmtBig(run.fogs)}</b> Wisp this campaign`
-    + ` · <b>${idle.mist}</b> 💠 Mist kept</div></div>`
-    + `<p class="next-up">Wisp and its upgrades fade with the old campaign; Mist, the Legacy tree and your generals stay. The fight goes on at once.</p>`
-    + `<p class="stats-h">This campaign</p>` + campaignStatsHtml(run);
-  $('end-perks').innerHTML = '';
-  $('end-retry').textContent = `▶ Begin year ${run.next}`;
-  $('end-retry').classList.remove('hidden');
-  $('end-continue').textContent = 'Menu';
-  $('end-continue').classList.remove('hidden');
-  withdrawLook();
-  showEnd(true, null);
-  setTrack('victory');
-}
-
-// analytics for an ended run: how far (stage buckets) and how long (minute buckets)
-function trackIdleRun(run) {
-  const stage = [1, 2, 3, 5, 10, 15, 20, 30, 50, 100].filter((s) => run.reached >= s).pop();
-  const mins = [0, 1, 3, 5, 10, 20, 30, 60].filter((m) => run.secs / 60 >= m).pop();
-  track(`campaign-run-stage-${stage}plus`);
-  track(`campaign-run-${mins}min-plus`);
-}
 
 // upgrades + war council in one panel on the right: the island slides left, shrinks and keeps
 // running; tabs switch between the upgrade tree (4 branch columns) and the war council (4 seats,
@@ -2389,7 +1944,7 @@ $('btn-campaign').onclick = () => show('campaign');
 $('btn-skirmish').onclick = viaTutor(startSkirmish);
 $('btn-expedition').onclick = conquestEntry;
 $('btn-idle').onclick = () => {
-  idle = idle ?? Idle.load();
+  loadIdle();
   const first = idle.campaign === 1 && idle.cleared === 0 && idle.stage === 1 && !campTutorSeen();
   withLoading(first || !tutorSeen() ? () => startTutorial(startIdle) : startIdle);
 };
@@ -2400,7 +1955,7 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 // automated tests (navigator.webdriver) and ?nointro skip the first-launch intro, ?intro forces it
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=181').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
+  return import('./intro.js?v=182').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
 }
 $('m-intro').onclick = playIntro;
 {

@@ -1,10 +1,10 @@
 // battle simulation: segments, troops, buildings, armies. no drawing here,
 // so the same code runs in the browser and in headless tests.
-import { rules, buildings, effects, traits, relicGarrison, testing } from './config.js?v=181';
-import { perks, combineMods } from './expedition.js?v=181';
-import { hops } from './mapgen.js?v=181';
-import { rng, spreadStarts, equalizeStarts } from './mapgen.js?v=181';
-import { think } from './ai.js?v=181';
+import { rules, buildings, effects, traits, relicGarrison, testing } from './config.js?v=182';
+import { perks, combineMods } from './expedition.js?v=182';
+import { hops } from './mapgen.js?v=182';
+import { rng, spreadStarts, equalizeStarts } from './mapgen.js?v=182';
+import { think } from './ai.js?v=182';
 
 const round1 = (v) => Math.round(v * 10) / 10;
 
