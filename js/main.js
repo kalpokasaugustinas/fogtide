@@ -1,21 +1,21 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=180';
-import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=180';
-import { initAnalytics, track } from './analytics.js?v=180';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=180';
-import { Battle } from './battle.js?v=180';
-import { personalities } from './ai.js?v=180';
-import { Campaign } from './campaign.js?v=180';
-import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=180';
-import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets, archerYear } from './idle.js?v=180';
-import { drawGeneral } from './generals.js?v=180';
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=180';
-import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=180';
-import { previewBuildings, capitalObelisk } from './structures.js?v=180';
-import { initTune, tuneChanges } from './tune.js?v=180';
-import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, saveCheats, quickWins, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=180';
-import { initFogNoise } from './fogui.js?v=180';
-import { outlineLoops } from './outline.js?v=180';
+import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=181';
+import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=181';
+import { initAnalytics, track } from './analytics.js?v=181';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=181';
+import { Battle } from './battle.js?v=181';
+import { personalities } from './ai.js?v=181';
+import { campaign, cv, setPicked, getCmap, paintCampaign, drawCampaign, openCmap, closeCmap, cmapGo, drawCmap, obelisksLit, ordinal, initCampaignUi } from './campaignui.js?v=181';
+import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=181';
+import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets, archerYear } from './idle.js?v=181';
+import { drawGeneral } from './generals.js?v=181';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=181';
+import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=181';
+import { previewBuildings, capitalObelisk } from './structures.js?v=181';
+import { initTune, tuneChanges } from './tune.js?v=181';
+import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, saveCheats, quickWins, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=181';
+import { initFogNoise } from './fogui.js?v=181';
+import { outlineLoops } from './outline.js?v=181';
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
 const $ = (id) => document.getElementById(id);
@@ -70,83 +70,15 @@ let screen = 'menu';
 // leaves no focus mark (the hover dash) on the button that opened it
 document.addEventListener('click', (e) => { const b = e.target.closest?.('#menu button'); if (b) setTimeout(() => b.blur(), 0); });
 
-// ---------- campaign screen ----------
-const campaign = new Campaign();
-const cv = new MapView($('campaign-canvas'), campaign.map, 'summer', campaign.regions.map((r) => r.climate));
-let pickedRegion = -1;
 
-function paintCampaign() {
-  cv.paint((id) => {
-    // light tints so each region's climate (snow, autumn, moor, summer) still shows through
-    if (campaign.owned.has(id)) return { color: colors[0], fill: 0.2 };
-    const c = colors[campaign.regions[id].empire];
-    return { color: campaign.attackable(id) ? c : shade(c, -0.2), fill: campaign.attackable(id) ? 0.1 : 0.04 };
-  });
-  renderRegionInfo();
-}
-
-function drawCampaign() {
-  const ctx = cv.drawBase();
-  const time = performance.now() / 1000;
-  // sea routes between islands: moving dashed lines
-  ctx.save();
-  ctx.setLineDash([5, 5]);
-  ctx.lineDashOffset = -time * 14;
-  ctx.lineCap = 'round';
-  for (const b of campaign.map.bridges) {
-    const x1 = cv.sx(b.ax), y1 = cv.sy(b.ay), x2 = cv.sx(b.bx), y2 = cv.sy(b.by);
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = 'rgba(60,80,90,0.25)';
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + 10, x2, y2); ctx.stroke();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-    ctx.stroke();
-  }
-  ctx.restore();
-  // picked region: glowing outline; regions you can attack: dashed outlines
-  const open = campaign.regions.filter((r) => campaign.attackable(r.id)).map((r) => r.id);
-  if (pickedRegion >= 0) cv.highlight(ctx, pickedRegion, colors[campaign.owned.has(pickedRegion) ? 0 : campaign.regions[pickedRegion].empire], open, time);
-  else if (open.length) cv.highlight(ctx, open[0], colors[campaign.regions[open[0]].empire], open, time, true);
-  const fs = Math.max(9, Math.min(13, cv.size / 48));
-  for (const r of campaign.regions) {
-    const s = campaign.map.segs[r.id], x = cv.sx(s.x), y = cv.sy(s.y);
-    const owned = campaign.owned.has(r.id), open = campaign.attackable(r.id);
-    label(ctx, owned ? '🏳️' : open ? '⚔️' : r.capital ? '👑' : '🔒', x, y - fs * 0.9, fs * 1.1);
-    label(ctx, r.name, x, y + fs * 0.4, fs * 0.85, owned || open ? '#fff' : '#eef1f0', 700);
-    if (!owned) label(ctx, 'Lv ' + r.level, x, y + fs * 1.4, fs * 0.75, '#ffd76a', 700);
-  }
-}
-
-function renderRegionInfo() {
-  const box = $('region-info');
-  $('campaign-progress').textContent = `${campaign.owned.size} / ${campaign.regions.length} regions`;
-  if (pickedRegion < 0) {
-    box.innerHTML = campaign.done()
-      ? '<p class="big">🏆 World conquered!</p><p>Reset the campaign to play again.</p>'
-      : '<p>Tap a region marked ⚔️ next to your territory to attack it.</p>';
-    return;
-  }
-  const r = campaign.regions[pickedRegion], open = campaign.attackable(r.id);
-  box.innerHTML = `
-    <p class="big">${r.capital ? '👑 ' : ''}${r.name}</p>
-    <p>Held by <b style="color:${factionColors[r.empire]}">${factionNames[r.empire]}</b> · level ${r.level}</p>
-    <p>${r.segments} segments · ${r.bots} enem${r.bots > 1 ? 'ies' : 'y'} · neutral garrisons ${Math.round(r.neutral[0] * 100)}–${Math.round(r.neutral[1] * 100)}% of tile size</p>
-    ${open ? '<button id="attack-btn" class="primary">⚔️ Attack</button>'
-           : campaign.owned.has(r.id) ? '<p>✅ Yours</p>' : '<p>🔒 Conquer a neighbouring region first</p>'}`;
-  if (open) $('attack-btn').onclick = () => withLoading(() => startBattle(campaign.battleSetup(r.id), 'campaign', r.id));
-}
-
-$('campaign-canvas').addEventListener('pointerdown', (e) => {
-  const id = cv.segAt(e.clientX, e.clientY);
-  pickedRegion = id;
-  paintCampaign();
-});
+// ---------- campaign screens: js/campaignui.js ----------
+initCampaignUi({ getBattle: () => battle, getBv: () => bv, getIdle: () => idle, startBattle: (...a) => startBattle(...a), withLoading: (f) => withLoading(f), tideLeft: () => tideLeft(), flash: (...a) => flash(...a), idleIntro: () => idleIntro(), closeShop: () => closeShop(), clearIdleBattle: () => clearIdleBattle(), trackIdleRun: (r) => trackIdleRun(r), startIdle: (s) => startIdle(s) });
 
 // ---------- battle screen ----------
 let battle = null, bv = null, mode = 'skirmish', regionId = -1;
 let zoomHolding = false;   // zoom-out: snapshot on screen while the next map is built / awaited
 let zooming = false;   // whole zoom-out (the upgrade tree can't open meanwhile)
-let cmap = null, idleTideCard = false;   // campaign screen open: { hid, loops, home: Path2D cache }; idleTideCard = the end card is the Fog Tide's
+let idleTideCard = false;   // idleTideCard = the end card is the Fog Tide's
 let countdown = 0, goFlash = 0;   // 3-2-1 before a battle starts (s left), 'Conquer!' banner after
 let selected = -1, pct = 0.5, drag = null, hover = -1, speed = 1, paused = false, key = '';
 let userPaused = false;   // paused by the player (pause button, space, leave dialog), not by a transition
@@ -567,7 +499,7 @@ function drawBattle() {
     if (ok) label(ctx, '→ ' + num(battle.segs[drag.from].troops * pct), (fx + tx) / 2, (fy + ty) / 2 - fs, fs * 0.8, '#ffd76a');
   }
   drawCmap(ctx);
-  if (!cmap && ((countdown > 0 && (!paused || userPaused)) || goFlash > 0)) drawCountdown(ctx);
+  if (!getCmap() && ((countdown > 0 && (!paused || userPaused)) || goFlash > 0)) drawCountdown(ctx);
   bv.endFrame();
 }
 
@@ -787,7 +719,7 @@ canvasOn('pointermove', (e) => {
   if (!gesture) return;
   const p = wrapPos(e);
   if (!gesture.mode && Math.hypot(p.x - gesture.x, p.y - gesture.y) > 8) {
-    const troopDrag = !cmap && isMine(gesture.sid) && battle.state === 'running' && countdown <= 0;
+    const troopDrag = !getCmap() && isMine(gesture.sid) && battle.state === 'running' && countdown <= 0;
     gesture.mode = troopDrag ? 'drag' : 'pan';
     if (troopDrag) drag = { from: gesture.sid, moved: true, ...localPos(e) };
   }
@@ -804,7 +736,7 @@ canvasOn('pointerup', (e) => {
   pointerEnd(e);
   gesture = null;
   if (wasPinch || !g) { drag = null; return; }
-  if (cmap) { if (!g.mode && g.sid === cmap.hid) cmapGo(); drag = null; return; }   // campaign screen: your tile starts
+  if (getCmap()) { if (!g.mode && g.sid === getCmap().hid) cmapGo(); drag = null; return; }   // campaign screen: your tile starts
   const playing = battle.state === 'running' && countdown <= 0;
   if (g.mode === 'drag') {
     const to = bv.segAt(e.clientX, e.clientY);
@@ -1168,7 +1100,7 @@ function endBattle() {
   $('end-perks').innerHTML = '';
   $('end-retry').textContent = '↻ Retry';
   $('end-continue').classList.remove('hidden');
-  if (won && mode === 'campaign') { campaign.conquer(regionId); pickedRegion = -1; }
+  if (won && mode === 'campaign') { campaign.conquer(regionId); setPicked(-1); }
   if (won && mode === 'skirmish') addQuickWin();
   track(`${mode}-${won ? 'won' : 'lost'}`);
   if (mode === 'tutorial') markTutorSeen();
@@ -1657,108 +1589,6 @@ function resumeIdleBattle() {
 addEventListener('pagehide', () => { if (mode === 'idle' && screen === 'battle' && idle) { saveIdleBattle(); idle.save(); } });
 addEventListener('beforeunload', () => { if (mode === 'idle' && screen === 'battle' && idle) { saveIdleBattle(); idle.save(); } });
 
-// ---------- campaign screen (mockup v3, layout A) ----------
-// the real map of the stage you're on, frozen, light fog over everything but your tile, which
-// pulses: click it (or the button) to start. the chronicle column on the left tells the year, the
-// years left before the Fog Tide, stage, obelisks lit and Mist. it also lets you abandon the run
-const ordinal = (n) => ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][n - 1] ?? `${n}th`;
-// obelisks lit this campaign: one per Fogbound chief of every stage cleared
-function obelisksLit() { let n = 0; for (let k = 1; k <= idle.cleared; k++) n += stageSpec(k).bots; return n; }
-function openCmap() {
-  const m = battle.map, g = m.grid, ids = m.ids, terrain = m.terrain, hid = battle.factions[0].capitalSeg;
-  const lab = (c) => (ids[c] >= 0 ? ids[c] : -1 - (terrain ? terrain[c] : 0));
-  // loops = your tile's outline, land = every other land tile (the fog lies only on those)
-  cmap = { hid, loops: hid >= 0 ? outlineLoops((c) => ids[c] === hid, lab, g) : [], landLoops: outlineLoops((c) => ids[c] >= 0 && ids[c] !== hid, lab, g) };
-  const fresh = idle.clock === 0 && idle.cleared === 0, n = idle.stage, bots = battle.factions.length - 1, lit = obelisksLit();
-  $('cm-year').textContent = `Year ${idle.stage}`;
-  $('cm-tide').textContent = `Before the ${ordinal(idle.campaign)} Fog Tide`;
-  $('cm-lore').textContent = fresh
-    ? (idle.campaign === 1
-      ? '112 years ago the last obelisk faded and the Fog came back. It took the minds of the Foglets around your village: they are Fogbound now. Light their obelisks before the Fog Tide swallows everything.'
-      : `The last Fog Tide swallowed everything beyond your old obelisk. The Fog has taken the Foglets again. Light as many obelisks as you can before the next tide.`)
-    : `${lit ? (lit === 1 ? 'One obelisk shines by your home. ' : `${lit} obelisks shine around your home. `) : ''}${bots === 1 ? 'A Fogbound chief still holds' : `${bots} Fogbound chiefs still hold`} the land beyond.`;
-  $('cm-years').textContent = tideLeft();
-  $('cm-bar').style.width = `${(idle.secsLeft / (idleCfg.years * 60)) * 100}%`;
-  $('cm-stats').innerHTML = `<div><b>${n}</b>Year</div><div><b>${lit}</b>Obelisks lit</div><div><b>${idle.mist}</b>Mist</div>`;
-  $('cm-go').textContent = fresh ? (idle.campaign === 1 ? 'Defend the village' : 'Begin the campaign') : `Continue year ${n}`;
-  $('cm-abandon').classList.toggle('hidden', fresh);
-  $('cm-abandon').textContent = 'Abandon campaign';
-  $('cm-abandon').classList.remove('sure');
-  $('cmap').classList.remove('hidden');
-  $('battle').classList.add('cmap-open');   // css slides the map right of the column
-}
-// close the campaign screen (the map slides back)
-function closeCmap() {
-  if (!cmap) return;
-  cmap = null;
-  $('cmap').classList.add('hidden');
-  $('battle').classList.remove('cmap-open');   // the map slides back (canvas transition)
-}
-function cmapGo() {
-  if (!cmap) return;
-  closeCmap();
-  sfx.perk();
-  flash(`🌫️ Year ${idle.stage} · the Fog Tide comes in ${tideLeft()}`, 2200);
-  idleIntro();
-}
-$('cm-go').onclick = cmapGo;
-// abandon: a second click confirms. the run ends like at the tide (Wisp side fades, Mist side stays)
-// and a new campaign starts on its campaign screen
-$('cm-abandon').onclick = () => {
-  const b = $('cm-abandon');
-  if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Click again: Wisp and upgrades fade'; return; }
-  closeShop();
-  clearIdleBattle();
-  const run = idle.endCampaign();
-  idle.save();
-  trackIdleRun(run);
-  track(`campaign-abandon-${run.campaign}`);
-  flash('The campaign is over. Year 1: the Fog is back', 2600);
-  withLoading(() => startIdle(true));
-};
-
-// the campaign screen's light fog: soft noise, built once at low resolution and drawn stretched
-let cmFogCv = null;
-function cmFog() {
-  if (cmFogCv) return cmFogCv;
-  const w = 320, h = 180, c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data;
-  const hash = (x, y) => { let k = (x * 374761393 + y * 668265263 + 911) | 0; k = (k ^ (k >>> 13)) * 1274126177 | 0; return ((k ^ (k >>> 16)) >>> 0) / 4294967295; };
-  const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-    const a = hash(xi, yi), b = hash(xi + 1, yi), cc = hash(xi, yi + 1), e = hash(xi + 1, yi + 1); return a + (b - a) * u + (cc - a) * v + (a - b - cc + e) * u * v; };
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    let n = 0, a = 0.5, f = 1, t = 0;
-    for (let i = 0; i < 5; i++) { n += a * vn((x / 26) * f, (y / 26) * f); t += a; a *= 0.5; f *= 2.03; }
-    const o = (y * w + x) * 4; d[o] = 236; d[o + 1] = 238; d[o + 2] = 232; d[o + 3] = (0.14 + 0.42 * (n / t)) * 255;
-  }
-  g.putImageData(im, 0, 0);
-  return (cmFogCv = c);
-}
-function drawCmap(ctx) {
-  if (!cmap) return;
-  const now = performance.now() / 1000, W = bv.size, H = bv.cssH;
-  // grid outlines -> canvas paths (built once per screen)
-  const toPath = (loops) => { const pa = new Path2D(); for (const f of loops) { pa.moveTo(bv.sx(f[0]), bv.sy(f[1])); for (let i = 2; i < f.length; i += 2) pa.lineTo(bv.sx(f[i]), bv.sy(f[i + 1])); pa.closePath(); } return pa; };
-  if (!cmap.home) { cmap.home = toPath(cmap.loops); cmap.land = toPath(cmap.landLoops); }
-  // fog over the land beyond your tile, drifting slowly
-  ctx.save();
-  ctx.clip(cmap.land, 'evenodd');
-  const dx = Math.sin(now * 0.12) * W * 0.012, dy = Math.cos(now * 0.09) * H * 0.01;
-  ctx.drawImage(cmFog(), -W * 0.04 + dx, -H * 0.04 + dy, W * 1.08, H * 1.08);
-  ctx.restore();
-  // your tile pulses
-  const k = 0.5 - 0.5 * Math.cos(now * 3.4);
-  ctx.save();
-  ctx.fillStyle = `rgba(255, 246, 214, ${0.06 + 0.24 * k})`; ctx.fill(cmap.home, 'evenodd');
-  ctx.strokeStyle = `rgba(255, 250, 230, ${0.5 + 0.5 * k})`; ctx.lineWidth = 2 + 2.5 * k; ctx.lineJoin = 'round'; ctx.stroke(cmap.home);
-  ctx.restore();
-  // tags over the obelisks: Fogbound chiefs (grey), your lit ones (gold, how many)
-  const fs = Math.max(11, Math.min(15, bv.size / 70)), u = bv.u;
-  const tag = (id, text, col) => { const o = capitalObelisk(bv, id); if (o) label(ctx, text, o.p[0], o.p[1] - u * 7.5, fs, col, 700); };
-  for (const f of battle.factions.slice(1)) if (f.capitalSeg >= 0 && battle.segs[f.capitalSeg].owner === f.id) tag(f.capitalSeg, 'Fogbound chief', '#d8d2e4');
-  const lit = cmap.lit ?? (cmap.lit = obelisksLit());
-  if (lit && cmap.hid >= 0) tag(cmap.hid, lit === 1 ? '1 obelisk lit' : `${lit} obelisks lit`, '#ffd76a');
-}
 
 // ---------- desktop tune panel (exe, or ?cheats): stronger foglets, instant / auto win, faster years ----------
 const cheatsOn = desktop || /[?&]cheats(=|&|$)/.test(location.search);
@@ -2570,7 +2400,7 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 // automated tests (navigator.webdriver) and ?nointro skip the first-launch intro, ?intro forces it
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=180').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
+  return import('./intro.js?v=181').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
 }
 $('m-intro').onclick = playIntro;
 {
@@ -2610,7 +2440,7 @@ $('btn-board').onclick = $('m-board').onclick = () => { $('board-list').innerHTM
 $('board-close').onclick = () => $('board').classList.add('hidden');
 $('campaign-back').onclick = () => show('menu');
 $('campaign-reset').onclick = () => {
-  if (confirm('Reset campaign progress?')) { campaign.reset(); pickedRegion = -1; paintCampaign(); }
+  if (confirm('Reset campaign progress?')) { campaign.reset(); setPicked(-1); paintCampaign(); }
 };
 // testing aid: fill every tile you own to its cap (capital too)
 // test buttons (🧪 fill, 🏆 win): hidden unless the url has ?test, or on localhost
@@ -2644,7 +2474,7 @@ const withdraw = () => {
   leaveBattle();
 };
 $('battle-quit').onclick = () => {
-  if (battle.state !== 'running' || cmap) { if (cmap) saveIdleBattle(); closeShop(); leaveBattle(); return; }
+  if (battle.state !== 'running' || getCmap()) { if (getCmap()) saveIdleBattle(); closeShop(); leaveBattle(); return; }
   $('leave-text').textContent = mode === 'expedition'
     ? 'Are you sure you want to withdraw? Your conquest will end and its progress will not be saved.'
     : mode === 'idle' ? `Withdraw? The battle for year ${idle.stage} is saved exactly as it is; continue it from the campaign.`
@@ -3123,7 +2953,7 @@ function frame(now) {
   last = now;
   if (screen === 'battle' && bv) guardFps(dt);
   if (screen === 'battle' && battle) {
-    if (cmap) { /* campaign screen: the map is shown, nothing moves until your tile is clicked */ }
+    if (getCmap()) { /* campaign screen: the map is shown, nothing moves until your tile is clicked */ }
     else if (countdown > 0) {
       // 3-2-1: the map is live to look at, but nothing moves until it's over. it waits while
       // paused (e.g. the expedition zoom-out), so the first drum hits when the numbers appear
@@ -3266,6 +3096,6 @@ renderMenuStats();
 // ?tune=1: live balance sliders; restart replays the current battle with the tuned values
 initTune(() => { if (lastStart && screen === 'battle') startBattle(...lastStart); });
 
-window.__fl = { pinBoost, get cam() { return { ...cam }; }, get zooming() { return zooming; }, skipFlood: () => floodSkip?.(), get menuView() { return mv; }, finishCampaign: () => { clearIdleBattle(); const r = idle.endCampaign(); idle.save(); return r; }, saveIdleBattle, lightObelisks, get cmap() { return cmap; }, cmapGo, testWin, cheats, applyCheats, tuneChanges, fogRise: () => fogRise($('idle-shop-btn')), setSpeed, skipCountdown: () => { countdown = 0; goFlash = 0; }, setCam, get nextMap() { return nextMap; }, get mapWorkerInfo() { return { failed: mapWorkerFailed, live: !!mapWorker, jobs: [...mapJobs.keys()] }; }, get tutor() { return tutor; }, endTutor, nextTutor, campaign, startSkirmish, startBattle, startExpedition, get expedition() { return expedition; }, startIdle, get idle() { return idle; }, get nextPrep() { return nextPrep; }, buyUpgrade, get battle() { return battle; }, get view() { return bv; }, cview: cv, audioState, audioFiles };
+window.__fl = { pinBoost, get cam() { return { ...cam }; }, get zooming() { return zooming; }, skipFlood: () => floodSkip?.(), get menuView() { return mv; }, finishCampaign: () => { clearIdleBattle(); const r = idle.endCampaign(); idle.save(); return r; }, saveIdleBattle, lightObelisks, get cmap() { return getCmap(); }, cmapGo, testWin, cheats, applyCheats, tuneChanges, fogRise: () => fogRise($('idle-shop-btn')), setSpeed, skipCountdown: () => { countdown = 0; goFlash = 0; }, setCam, get nextMap() { return nextMap; }, get mapWorkerInfo() { return { failed: mapWorkerFailed, live: !!mapWorker, jobs: [...mapJobs.keys()] }; }, get tutor() { return tutor; }, endTutor, nextTutor, campaign, startSkirmish, startBattle, startExpedition, get expedition() { return expedition; }, startIdle, get idle() { return idle; }, get nextPrep() { return nextPrep; }, buyUpgrade, get battle() { return battle; }, get view() { return bv; }, cview: cv, audioState, audioFiles };
 initAnalytics();
 initOffline();
