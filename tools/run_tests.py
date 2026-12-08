@@ -1,5 +1,6 @@
 # runs the whole browser test suite in order and prints a pass/fail table.
-# usage: python tools/run_tests.py [-v]     (-v: show each test's full output)
+# usage: python tools/run_tests.py [-v] [--quick]
+#   -v: show each test's full output; --quick: only the fast tests (about 60 s instead of 6 min)
 # each test serves the game itself on its own free port; screenshots go to tools/shots/ (gitignored).
 # exits 1 if any test fails.
 import subprocess
@@ -24,6 +25,11 @@ tests = [
     "expedition_test.py",
     "perks_routes_test.py",
 ]
+# fast subset for use while developing (each under about 15 s); the full run stays the gate before merging
+quick = ["resize_test.py", "shop_anim_test.py", "battle_rules_test.py", "profile_test.py",
+         "expedition_test.py", "perks_routes_test.py"]
+if "--quick" in sys.argv[1:]:
+    tests = quick
 verbose = "-v" in sys.argv[1:]
 
 shots.mkdir(parents=True, exist_ok=True)
