@@ -36,7 +36,7 @@ try:
         page = browser.new_page(viewport={"width": 1280, "height": 720})
         page.add_init_script("localStorage.setItem('frontlines.tutorial', '1'); localStorage.setItem('fogtide.campaignTutorial', '1')")
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page.on("console", lambda m: errors.append(m.text) if m.type == "error" and "ERR_CONNECTION_REFUSED" not in m.text else None)  # offline analytics is fine
         page.goto(f"http://localhost:{port}/index.html?test")
         page.evaluate("localStorage.removeItem('frontlines.idle')")
         page.reload()

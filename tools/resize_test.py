@@ -31,7 +31,7 @@ try:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1920, "height": 1080})
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("console", lambda m: m.type == "error" and errors.append(m.text))
+        page.on("console", lambda m: m.type == "error" and "ERR_CONNECTION_REFUSED" not in m.text and errors.append(m.text))  # offline analytics is fine
         page.goto(f"http://localhost:{port}/index.html?nocount&nointro")
         page.wait_for_function("() => window.__fl?.menuView?.under", timeout=20000)
         # tag the current base layer, so we can tell whether it was rebuilt
