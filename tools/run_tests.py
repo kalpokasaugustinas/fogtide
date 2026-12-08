@@ -19,6 +19,8 @@ tests = [
     "campaign_fixes_test.py",
     "resize_test.py",
     "shop_anim_test.py",
+    "battle_rules_test.py",
+    "profile_test.py",
 ]
 verbose = "-v" in sys.argv[1:]
 
