@@ -240,3 +240,4 @@ finally:
 
 print("errors:", errors or "none")
 print("FAILED:" if fails or errors else "all passed", fails or "")
+sys.exit(1 if fails or errors else 0)

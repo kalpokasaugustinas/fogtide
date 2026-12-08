@@ -217,3 +217,6 @@ finally:
 
 print("js errors:", errors or "none")
 print("screenshots:", out)
+# exit code for tools/run_tests.py; offline analytics (connection refused) is not a failure
+real = [e for e in errors if "ERR_CONNECTION_REFUSED" not in e]
+sys.exit(1 if real else 0)
