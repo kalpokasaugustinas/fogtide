@@ -1,11 +1,11 @@
 // idle shop: the upgrade tree (Wisp), the Legacy tab (Mist) and the War Council tab in one panel on the
 // right. main.js hands in the state it owns (screen, mode, battle, numScale ...) through initShopUi
-import { track } from './analytics.js?v=190';
-import { idle } from './idleui.js?v=190';
-import { fmtBig, upgrades, upgradeById, branches, displayScale, generals, generalById, council, archerYear } from './idle.js?v=190';
-import { drawGeneral } from './generals.js?v=190';
-import { sfx } from './audio.js?v=190';
-import { factionColors } from './config.js?v=190';
+import { track } from './analytics.js?v=191';
+import { idle } from './idleui.js?v=191';
+import { fmtBig, upgrades, upgradeById, branches, displayScale, generals, generalById, council, archerYear } from './idle.js?v=191';
+import { drawGeneral } from './generals.js?v=191';
+import { sfx } from './audio.js?v=191';
+import { factionColors } from './config.js?v=191';
 
 const $ = (id) => document.getElementById(id);
 const shown = (id) => !$(id).classList.contains('hidden');
