@@ -25,6 +25,7 @@ tests = [
     "expedition_test.py",
     "perks_routes_test.py",
     "config_sanity_test.py",
+    "save_compat_test.py",
 ]
 # fast subset for use while developing (each under about 15 s); the full run stays the gate before merging
 quick = ["resize_test.py", "shop_anim_test.py", "battle_rules_test.py", "profile_test.py",
