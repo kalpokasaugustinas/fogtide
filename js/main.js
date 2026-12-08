@@ -1,23 +1,24 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=183';
-import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=183';
-import { initAnalytics, track } from './analytics.js?v=183';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=183';
-import { Battle } from './battle.js?v=183';
-import { personalities } from './ai.js?v=183';
-import { campaign, cv, setPicked, getCmap, paintCampaign, drawCampaign, openCmap, closeCmap, cmapGo, drawCmap, obelisksLit, ordinal, initCampaignUi } from './campaignui.js?v=183';
-import { idle, fogLog, mistShown, floodSkip, initIdleUi, resetIdleCounters, loadIdle, setPrepCalm, applyCheats, autoAdvance, autoOn, clearIdleBattle, endIdleStage, fullAuto, idleIntro, idleTick, lightObelisks, preloadIdleNext, saveIdleBattle, startIdle, trackIdleRun, takePrep, refreshIdlePlayer } from './idleui.js?v=183';
-import { shopOpen, openShop, closeShop, toggleShop, renderShop, buyUpgrade, initShopUi } from './shopui.js?v=183';
-import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=183';
-import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets, archerYear } from './idle.js?v=183';
-import { drawGeneral } from './generals.js?v=183';
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=183';
-import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=183';
-import { previewBuildings, capitalObelisk } from './structures.js?v=183';
-import { initTune, tuneChanges } from './tune.js?v=183';
-import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, saveCheats, quickWins, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=183';
-import { initFogNoise } from './fogui.js?v=183';
-import { outlineLoops } from './outline.js?v=183';
+import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=184';
+import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=184';
+import { initAnalytics, track } from './analytics.js?v=184';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=184';
+import { Battle } from './battle.js?v=184';
+import { personalities } from './ai.js?v=184';
+import { campaign, cv, setPicked, getCmap, paintCampaign, drawCampaign, openCmap, closeCmap, cmapGo, drawCmap, obelisksLit, ordinal, initCampaignUi } from './campaignui.js?v=184';
+import { idle, fogLog, mistShown, floodSkip, initIdleUi, resetIdleCounters, loadIdle, setPrepCalm, applyCheats, autoAdvance, autoOn, clearIdleBattle, endIdleStage, fullAuto, idleIntro, idleTick, lightObelisks, preloadIdleNext, saveIdleBattle, startIdle, trackIdleRun, takePrep, refreshIdlePlayer } from './idleui.js?v=184';
+import { shopOpen, openShop, closeShop, toggleShop, renderShop, buyUpgrade, initShopUi } from './shopui.js?v=184';
+import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=184';
+import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets, archerYear } from './idle.js?v=184';
+import { drawGeneral } from './generals.js?v=184';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=184';
+import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=184';
+import { previewBuildings, capitalObelisk } from './structures.js?v=184';
+import { initTune, tuneChanges } from './tune.js?v=184';
+import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, saveCheats, quickWins, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=184';
+import { cam, setCam, setZoomMax, boostFor, pinBoost, focusHome, bindCanvas, resetInput, isBoostLocked, setBoostLock, cancelBoostTimer, isMouseOver, initBattleInput } from './battleinput.js?v=184';
+import { initFogNoise } from './fogui.js?v=184';
+import { outlineLoops } from './outline.js?v=184';
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
 const $ = (id) => document.getElementById(id);
@@ -116,6 +117,23 @@ initIdleUi({
   withdrawLook: (...a) => withdrawLook(...a),
   workerPaint: (...a) => workerPaint(...a),
   zoomOut: (...a) => zoomOut(...a),
+});
+initBattleInput({
+  get battle() { return battle; },
+  get bv() { return bv; },
+  get screen() { return screen; },
+  get countdown() { return countdown; },
+  get pct() { return pct; },
+  get hover() { return hover; }, set hover(v) { hover = v; },
+  get drag() { return drag; }, set drag(v) { drag = v; },
+  get selected() { return selected; }, set selected(v) { selected = v; },
+  get key() { return key; }, set key(v) { key = v; },
+  isMine: (...a) => isMine(...a),
+  canTarget: (...a) => canTarget(...a),
+  flash: (...a) => flash(...a),
+  sliced: (...a) => sliced(...a),
+  tutorAllows: (...a) => tutorAllows(...a),
+  tutorEvent: (...a) => tutorEvent(...a),
 });
 initShopUi({
   get battle() { return battle; },
@@ -254,7 +272,7 @@ function startBattle(setup, m, rid = -1, made = null) {
   lastStart = [setup, m, rid];
   battle = made ?? makeBattle(setup);
   const map = battle.map;
-  zoomMax = 5 / mapScale(map);
+  setZoomMax(5 / mapScale(map));
   mode = m; regionId = rid; selected = -1; hover = -1; drag = null; paused = false; userPaused = false; key = '';
   endTutor(false);
   tutorWanted = false;   // startTutorial sets it after this
@@ -510,7 +528,7 @@ function drawBattle() {
   if (hl >= 0) bv.highlight(ctx, hl, colors[battle.factions[0].color], battle.segs[hl].adj, performance.now() / 1000);
   // mouse hover: the tile under the cursor lights up; while dragging, the tile that would get the
   // troops (gold = attack, white = move to your own); touch has no hover, so it skips this
-  if (mouseOver && hover >= 0 && battle.segs[hover]) {
+  if (isMouseOver() && hover >= 0 && battle.segs[hover]) {
     if (drag) { if (hover !== drag.from && canTarget(drag.from, hover)) bv.hoverTile(ctx, hover, isMine(hover) ? [255, 255, 255] : [240, 170, 40], true); }
     else if (hover !== selected) bv.hoverTile(ctx, hover);
   }
@@ -611,229 +629,7 @@ function drawCountdown(ctx) {
   ctx.restore();
 }
 
-// battle input:
-// - tap a neighbour of the selected segment = send troops there (attack, or move if it's yours)
-// - tap your segment that isn't a neighbour = select it; tap the selected one again = deselect
-// - drag from your segment to any neighbour = send troops
-function localPos(e) {
-  // canvas css px, undoing the zoom transform
-  const r = pageRect(bv.canvas), p = pagePoint(e.clientX, e.clientY);
-  return { x: ((p.x - r.left) * bv.size) / r.width, y: ((p.y - r.top) * bv.cssH) / r.height };
-}
-
-// ---------- zoom + pan ----------
-// the map sits in #cam, which is scaled / moved with a css transform (cheap, no redraw). pinch or
-// mouse wheel zooms (1x-5x) around the fingers / cursor; one finger on empty ground pans. when
-// zooming settles, the view re-renders at a higher resolution so it stays sharp
-let zoomMax = 5;   // 5x, more on big conquest maps (5 / mapScale, set in startBattle)
-const cam = { z: 1, x: 0, y: 0 }, pointers = new Map();
-let pinch = null, boostTimer = 0, boostLock = false;   // lock: the zoom-out has set the boost itself
-let boostPin = false;   // trailer capture: render resolution pinned for a whole shot (pinBoost)
-// render resolution for zoom z (MapView.resize caps the pixels), so zoomed-in maps stay sharp
-const boostFor = (z) => (z >= 4.4 ? 5 : z >= 3.6 ? 4 : z >= 2.6 ? 3 : z >= 1.9 ? 2 : z >= 1.4 ? 1.5 : 1);
-function setCam(z, x, y) {
-  const w = $('battle-wrap').clientWidth, h = $('battle-wrap').clientHeight;
-  cam.z = Math.min(zoomMax, Math.max(1, z));
-  cam.x = Math.min(0, Math.max(w - w * cam.z, x));
-  cam.y = Math.min(0, Math.max(h - h * cam.z, y));
-  $('cam').style.transform = cam.z === 1 ? '' : `translate(${cam.x}px, ${cam.y}px) scale(${cam.z})`;
-  clearTimeout(boostTimer);
-  boostTimer = setTimeout(() => {
-    // render resolution follows the zoom (a change rebuilds every layer, so it waits for the zoom to settle)
-    if (boostLock || boostPin) return;
-    const boost = boostFor(cam.z);
-    if (bv && bv.boost !== boost && boostWant !== boost) reboost(boost);
-  }, 300);
-}
-// re-render at a new zoom boost in time slices (MapView.reboostSteps), the old layers stay on screen
-// until the sharper ones are ready; a newer zoom or a new map cancels a running one
-let boostWant = null, boostRun = 0;
-function reboost(boost) {
-  const my = ++boostRun, view = bv, gen = bv.reboostSteps(boost);
-  boostWant = boost;
-  sliced((function* () {
-    for (;;) {
-      if (my !== boostRun || view !== bv || boostLock) return;
-      const r = gen.next();
-      if (r.done) { if (r.value) key = ''; break; }   // key = '': repaint, patches tiles that changed meanwhile
-      yield r.value;
-    }
-  })()).finally(() => { if (my === boostRun) boostWant = null; });
-}
-// trailer capture (tools/trailer): render once at the boost for the shot's highest zoom and keep it,
-// so a moving camera never triggers a re-render mid-shot. pinBoost(null) gives control back to setCam
-async function pinBoost(z) {
-  boostPin = z != null;
-  if (!bv) return;
-  if (!boostPin) {
-    // unpinned: bring the render back in line with the current zoom
-    const b = boostFor(cam.z);
-    if (bv.boost !== b && !boostLock) reboost(b);
-    return;
-  }
-  const boost = boostFor(z), wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  // a stage zoom-out holds boostLock and cancels re-renders: wait for it; a reboost can also be
-  // cancelled by a map change, so check the boost really landed and retry a few times
-  for (let tries = 0; tries < 5 && bv.boost !== boost; tries++) {
-    while (boostLock) await wait(50);
-    reboost(boost);
-    while (boostWant != null) await wait(50);
-  }
-}
-// glide the camera to zoom z centred on your capital (big conquest maps start zoomed in)
-function focusHome(z) {
-  if (z <= 1.01) return;
-  const s = battle.segs[battle.factions[0].capitalSeg] ?? battle.segs.find((q) => q.owner === 0);
-  if (!s) return;
-  const c = bv.canvas, w = $('battle-wrap').clientWidth, h = $('battle-wrap').clientHeight;
-  const px = c.offsetLeft + bv.sx(s.x), py = c.offsetTop + bv.sy(s.y), t0 = performance.now(), z0 = cam.z, x0 = cam.x, y0 = cam.y;
-  // during the glide the camera layer is only moved by the compositor (will-change): else the big
-  // fog layers inside it were re-rasterised at every new scale (~35 ms frames). one re-raster at the end
-  $('cam').style.willChange = 'transform';
-  const tick = (now) => {
-    const k = Math.min(1, (now - t0) / 700), e = 1 - (1 - k) ** 3, zz = z0 + (z - z0) * e;
-    // target: capital in the middle of the screen (setCam clamps at the map edges)
-    setCam(zz, x0 + (w / 2 - px * z - x0) * e, y0 + (h / 2 - py * z - y0) * e);
-    if (k < 1 && screen === 'battle') requestAnimationFrame(tick);
-    else { $('cam').style.willChange = ''; window.__mk?.('glided'); }
-  };
-  requestAnimationFrame(tick);
-}
-// zoom to nz keeping the screen point (px, py) (relative to the map area) fixed
-function zoomAt(px, py, nz) {
-  nz = Math.min(zoomMax, Math.max(1, nz));
-  const wx = (px - cam.x) / cam.z, wy = (py - cam.y) / cam.z;
-  setCam(nz, px - wx * nz, py - wy * nz);
-}
-function wrapPos(e) {
-  const r = pageRect($('battle-wrap')), p = pagePoint(e.clientX, e.clientY);
-  return { x: p.x - r.left, y: p.y - r.top };
-}
-$('battle-wrap').addEventListener('wheel', (e) => {
-  e.preventDefault();
-  const p = wrapPos(e);
-  zoomAt(p.x, p.y, cam.z * Math.exp(-e.deltaY * 0.0015));
-}, { passive: false });
-const pinchInfo = () => {
-  const [a, b] = [...pointers.values()];
-  return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-};
-// one finger = a gesture, decided when it moves or ends:
-// - drag from your tile to a neighbour = send troops there (attack, or move to your own tile;
-//   a move also sets a standing route). released anywhere else = nothing sent
-// - drag starting anywhere else = pan the map
-// - tap your tile = select it and open its build wheel; tap anything else = close / deselect
-// two fingers = pinch zoom
-let gesture = null;
-// map canvas input: the handlers are kept and attached to every canvas that becomes the live map
-// (the idle zoom-out swaps in the prepared stage's own canvas instead of copying it)
-const canvasHandlers = [];
-function canvasOn(type, h) { canvasHandlers.push([type, h]); $('battle-canvas').addEventListener(type, h); }
-function bindCanvas(el) { for (const [t, h] of canvasHandlers) el.addEventListener(t, h); }
-canvasOn('pointerdown', (e) => {
-  if (!battle) return;
-  bv.canvas.setPointerCapture(e.pointerId);
-  pointers.set(e.pointerId, wrapPos(e));
-  if (pointers.size === 2) {
-    gesture = drag = null;
-    pinch = { ...pinchInfo(), z0: cam.z, x0: cam.x, y0: cam.y };
-    return;
-  }
-  if (pointers.size > 2) return;
-  const sid = bv.segAt(e.clientX, e.clientY);
-  hover = sid;
-  gesture = { sid, ...wrapPos(e), x0: cam.x, y0: cam.y, mode: null };
-});
-// mouse over the map (hover highlight + cursor). cursor: grab hand over your own tiles (drag to
-// send), pointer over others (tap for info), grabbing while dragging / panning
-let mouseOver = false, cursorNow = '';
-function setCursor() {
-  const on = mouseOver && hover >= 0 && !!battle?.segs[hover];   // a hover from the previous map can point past this one
-  const c = gesture?.mode ? 'grabbing' : !on ? '' : isMine(hover) ? 'grab' : 'pointer';
-  if (c !== cursorNow) { cursorNow = c; bv.canvas.style.cursor = c; }
-}
-canvasOn('pointerleave', (e) => {
-  if (e.pointerType !== 'mouse' || gesture) return;
-  mouseOver = false; hover = -1; setCursor();
-});
-canvasOn('pointermove', (e) => {
-  if (!battle) return;
-  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, wrapPos(e));
-  if (pinch && pointers.size === 2) {
-    // keep the map point under the pinch centre under the fingers while scaling
-    const p = pinchInfo(), nz = Math.min(zoomMax, Math.max(1, pinch.z0 * (p.d / Math.max(1, pinch.d))));
-    const wx = (pinch.x - pinch.x0) / pinch.z0, wy = (pinch.y - pinch.y0) / pinch.z0;
-    setCam(nz, p.x - wx * nz, p.y - wy * nz);
-    return;
-  }
-  hover = bv.segAt(e.clientX, e.clientY);
-  mouseOver = e.pointerType === 'mouse';
-  setCursor();
-  if (!gesture) return;
-  const p = wrapPos(e);
-  if (!gesture.mode && Math.hypot(p.x - gesture.x, p.y - gesture.y) > 8) {
-    const troopDrag = !getCmap() && isMine(gesture.sid) && battle.state === 'running' && countdown <= 0;
-    gesture.mode = troopDrag ? 'drag' : 'pan';
-    if (troopDrag) drag = { from: gesture.sid, moved: true, ...localPos(e) };
-  }
-  if (gesture.mode === 'pan') setCam(cam.z, gesture.x0 + p.x - gesture.x, gesture.y0 + p.y - gesture.y);
-  else if (gesture.mode === 'drag') Object.assign(drag, localPos(e));
-});
-function pointerEnd(e) {
-  pointers.delete(e.pointerId);
-  if (pinch && pointers.size < 2) pinch = null;
-}
-canvasOn('pointercancel', (e) => { pointerEnd(e); gesture = drag = null; });
-canvasOn('pointerup', (e) => {
-  const wasPinch = !!pinch, g = gesture;
-  pointerEnd(e);
-  gesture = null;
-  if (wasPinch || !g) { drag = null; return; }
-  if (getCmap()) { if (!g.mode && g.sid === getCmap().hid) cmapGo(); drag = null; return; }   // campaign screen: your tile starts
-  const playing = battle.state === 'running' && countdown <= 0;
-  if (g.mode === 'drag') {
-    const to = bv.segAt(e.clientX, e.clientY);
-    if (playing && canTarget(g.sid, to)) sendFrom(g.sid, to);
-    // dragged back onto the same tile: stop its sending (the standing route)
-    else if (playing && to === g.sid && isMine(to)) {
-      if (battle.routes.has(to)) { battle.clearRoute(to); flash('✋ Route removed: this tile keeps its foglets'); }
-      else flash('Cancelled');
-    }
-  } else if (!g.mode && playing) tapAt(g.sid);
-  drag = null;
-});
-
-// a tap on tile sid (or -1 = off the map): your tile = select it + build wheel (tiles with a
-// structure or capitals just show their info / route); the same tile again or anything else = close
-function tapAt(sid) {
-  if (isMine(sid) && sid !== selected) selected = sid;
-  else selected = -1;
-}
-
-function sendFrom(from, to) {
-  const n = Math.floor(battle.segs[from].troops * pct);
-  if (!tutorAllows(from, to)) { flash('👆 Follow the tutorial: drag along the glowing path'); return; }
-  const sent = battle.send(0, from, to, n);
-  if (sent && !isMine(to)) tutorEvent('attack');
-  // own target: also set a standing route that keeps (1 - pct) of the cap (always on)
-  if (isMine(to) && battle.setRoute(0, from, to, 1 - pct)) {
-    flash(`🔁 Route set: keeps ${Math.round((1 - pct) * 100)}% of cap, forwards the rest`);
-    tutorEvent('route');
-  } else if (!sent) flash('Not enough foglets');
-}
-
 $('route-stop').onclick = () => { if (selected >= 0) battle.clearRoute(selected); };
-
-// right click on a neighbour of the selected tile = send there (pc). the browser menu stays off
-canvasOn('contextmenu', (e) => e.preventDefault());
-canvasOn('pointerdown', (e) => {
-  if (e.button !== 2 || !battle) return;
-  e.stopImmediatePropagation();   // not a pan / drag gesture
-  if (battle.state !== 'running' || countdown > 0) return;
-  const to = bv.segAt(e.clientX, e.clientY);
-  if (canTarget(selected, to)) sendFrom(selected, to);
-  else if (isMine(to)) selected = to;   // own tile that isn't a neighbour: select it instead
-});
 
 // white line icons (24x24, stroked) per building
 const wheelIcons = {
@@ -1314,10 +1110,10 @@ function zoomOut(next = { save: () => expedition.save(), setup: () => expedition
   // whole map first, so the snapshot and the new map line up. the render boost stays as it is (the
   // snapshot doesn't need a rebuild) and is locked until the new map's camera has glided in
   window.__mk?.('zoom');
-  pointers.clear(); pinch = gesture = null;
-  boostLock = true;
+  resetInput();
+  setBoostLock(true);
   setCam(1, 0, 0);
-  clearTimeout(boostTimer);
+  cancelBoostTimer();
   // old island: bounding box of its tiles, in canvas css px
   const om = bv.map, g = om.grid, [x0, y0, x1, y1] = tileBox(om);
   const oc = { x: bv.sx((x0 + x1 + 1) / 2), y: bv.sy((y0 + y1 + 1) / 2), w: (x1 - x0 + 1) * bv.scale };
@@ -1464,7 +1260,7 @@ function zoomOut(next = { save: () => expedition.save(), setup: () => expedition
       zooming = false;
       paused = false;
       setSpeed(speed);
-      boostLock = false;
+      setBoostLock(false);
       focusHome(1 / mapScale(battle.map));
       setPrepCalm(performance.now() + 2500);   // glide (0.7 s) and the battle settling in first
     };
@@ -1732,7 +1528,7 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 // automated tests (navigator.webdriver) and ?nointro skip the first-launch intro, ?intro forces it
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=183').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
+  return import('./intro.js?v=184').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
 }
 $('m-intro').onclick = playIntro;
 {
@@ -2269,7 +2065,7 @@ let slowEma = 1 / 60, fpsCool = 0;
 function guardFps(dt) {
   // not during the conquest zoom-out: its one-off load would read as slow frames and trigger a
   // full re-render (another stall) right as the new map appears
-  if (boostLock) { slowEma = 1 / 60; return; }
+  if (isBoostLocked()) { slowEma = 1 / 60; return; }
   slowEma += (dt - slowEma) * 0.05;
   fpsCool -= dt;
   const base = window.devicePixelRatio || 1;
