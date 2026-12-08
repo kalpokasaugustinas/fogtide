@@ -1,14 +1,14 @@
 // campaign screens: the world campaign map (regions, attack) and the idle campaign's start screen
 // (cmap: frozen map with light fog, your tile pulses, the chronicle column). state lives here;
 // main.js hands in what it owns through initCampaignUi
-import { factionColors, factionNames } from './config.js?v=185';
-import { Campaign } from './campaign.js?v=185';
-import { MapView, hexToRgb, shade, label } from './render.js?v=185';
-import { capitalObelisk } from './structures.js?v=185';
-import { outlineLoops } from './outline.js?v=185';
-import { stageSpec, idleCfg } from './idle.js?v=185';
-import { sfx } from './audio.js?v=185';
-import { track } from './analytics.js?v=185';
+import { factionColors, factionNames } from './config.js?v=186';
+import { Campaign } from './campaign.js?v=186';
+import { MapView, hexToRgb, shade, label } from './render.js?v=186';
+import { capitalObelisk } from './structures.js?v=186';
+import { outlineLoops } from './outline.js?v=186';
+import { stageSpec, idleCfg } from './idle.js?v=186';
+import { sfx } from './audio.js?v=186';
+import { track } from './analytics.js?v=186';
 
 const $ = (id) => document.getElementById(id);
 const colors = factionColors.map(hexToRgb);
@@ -98,7 +98,7 @@ $('campaign-canvas').addEventListener('pointerdown', (e) => {
 // years left before the Fog Tide, stage, obelisks lit and Mist. it also lets you abandon the run
 export const ordinal = (n) => ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'][n - 1] ?? `${n}th`;
 // obelisks lit this campaign: one per Fogbound chief of every stage cleared
-export function obelisksLit() { let n = 0; for (let k = 1; k <= idleOf().cleared; k++) n += stageSpec(k).bots; return n; }
+function obelisksLit() { let n = 0; for (let k = 1; k <= idleOf().cleared; k++) n += stageSpec(k).bots; return n; }
 export function openCmap() {
   const m = battleOf().map, g = m.grid, ids = m.ids, terrain = m.terrain, hid = battleOf().factions[0].capitalSeg;
   const lab = (c) => (ids[c] >= 0 ? ids[c] : -1 - (terrain ? terrain[c] : 0));

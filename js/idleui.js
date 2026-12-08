@@ -1,18 +1,18 @@
 // idle mode (the campaign): endless zoom-out, Fog from defeated foglets buys upgrades. state, the stage
 // end / year-won / loss / Fog Tide cards, the saved battle, background preparation of the next stage,
 // full auto (tests) and the desktop tune panel. main.js hands in what it owns through initIdleUi
-import { rules, themes, testing, factionColors } from './config.js?v=185';
-import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=185';
-import { track } from './analytics.js?v=185';
-import { Battle } from './battle.js?v=185';
-import { personalities } from './ai.js?v=185';
-import { openCmap, ordinal } from './campaignui.js?v=185';
-import { islandShape } from './expedition.js?v=185';
-import { Idle, fmtBig, upgrades, idleCfg, heldFoglets } from './idle.js?v=185';
-import { sfx, setTrack } from './audio.js?v=185';
-import { MapView, mapScale, cloudTexture, hexToRgb } from './render.js?v=185';
-import { cheats, saveCheats } from './profile.js?v=185';
-import { outlineLoops } from './outline.js?v=185';
+import { rules, themes, testing, factionColors } from './config.js?v=186';
+import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=186';
+import { track } from './analytics.js?v=186';
+import { Battle } from './battle.js?v=186';
+import { personalities } from './ai.js?v=186';
+import { openCmap, ordinal } from './campaignui.js?v=186';
+import { islandShape } from './expedition.js?v=186';
+import { Idle, fmtBig, upgrades, idleCfg, heldFoglets } from './idle.js?v=186';
+import { sfx, setTrack } from './audio.js?v=186';
+import { MapView, mapScale, cloudTexture, hexToRgb } from './render.js?v=186';
+import { cheats, saveCheats } from './profile.js?v=186';
+import { outlineLoops } from './outline.js?v=186';
 
 const $ = (id) => document.getElementById(id);
 const colors = factionColors.map(hexToRgb);
@@ -130,14 +130,14 @@ function pumpPrep(job) {
   tick();
 }
 // a battle prepared during the last stage: your side gets the upgrades bought since (mods, camp size)
-export function refreshIdlePlayer(b) {
+function refreshIdlePlayer(b) {
   const f = b.factions[0], s = b.segs[f.capitalSeg], troops = idle.val('start');
   f.mods = idle.mods();
   if (s?.capital) { s.troops = Math.min(s.cap, troops); f.reserve = Math.max(0, troops - s.cap); }
   b.updateGrowth();
 }
 // the prepared next stage for this seed, finished first if needed (null = not prepared: build anew)
-export function takePrep(stage, seed) {
+function takePrep(stage, seed) {
   const job = nextPrep;
   if (!job || job.cancelled || job.stage !== stage || job.seed !== seed) return null;
   nextPrep = null;

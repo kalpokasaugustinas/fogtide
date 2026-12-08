@@ -25,7 +25,7 @@ export function saveCheats() { write(cheatKey, cheats); }
 
 // quick battle win count
 const winsKey = 'frontlines.quickwins';
-export function quickWins() { try { return +localStorage.getItem(winsKey) || 0; } catch { return 0; } }
+function quickWins() { try { return +localStorage.getItem(winsKey) || 0; } catch { return 0; } }
 export function addQuickWin() { try { localStorage.setItem(winsKey, quickWins() + 1); } catch { /* storage blocked */ } }
 
 // one-time flags

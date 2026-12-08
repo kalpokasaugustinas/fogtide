@@ -1,24 +1,24 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=185';
-import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=185';
-import { initAnalytics, track } from './analytics.js?v=185';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=185';
-import { Battle } from './battle.js?v=185';
-import { personalities } from './ai.js?v=185';
-import { campaign, cv, setPicked, getCmap, paintCampaign, drawCampaign, openCmap, closeCmap, cmapGo, drawCmap, obelisksLit, ordinal, initCampaignUi } from './campaignui.js?v=185';
-import { idle, fogLog, mistShown, floodSkip, initIdleUi, resetIdleCounters, loadIdle, setPrepCalm, applyCheats, autoAdvance, autoOn, clearIdleBattle, endIdleStage, fullAuto, idleIntro, idleTick, lightObelisks, preloadIdleNext, saveIdleBattle, startIdle, trackIdleRun, takePrep, refreshIdlePlayer } from './idleui.js?v=185';
-import { shopOpen, openShop, closeShop, toggleShop, renderShop, buyUpgrade, initShopUi } from './shopui.js?v=185';
-import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=185';
-import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets, archerYear } from './idle.js?v=185';
-import { drawGeneral } from './generals.js?v=185';
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=185';
-import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=185';
-import { previewBuildings, capitalObelisk } from './structures.js?v=185';
-import { initTune, tuneChanges } from './tune.js?v=185';
-import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, saveCheats, quickWins, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=185';
-import { cam, setCam, setZoomMax, boostFor, pinBoost, focusHome, bindCanvas, resetInput, isBoostLocked, setBoostLock, cancelBoostTimer, isMouseOver, initBattleInput } from './battleinput.js?v=185';
-import { initFogNoise } from './fogui.js?v=185';
-import { outlineLoops } from './outline.js?v=185';
+import { rules, buildings, effects, factionColors, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, traits } from './config.js?v=186';
+import { generateMap, rng } from './mapgen.js?v=186';
+import { initAnalytics, track } from './analytics.js?v=186';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=186';
+import { Battle } from './battle.js?v=186';
+import { personalities } from './ai.js?v=186';
+import { campaign, cv, setPicked, getCmap, paintCampaign, drawCampaign, closeCmap, cmapGo, drawCmap, initCampaignUi } from './campaignui.js?v=186';
+import { idle, fogLog, mistShown, floodSkip, initIdleUi, resetIdleCounters, loadIdle, setPrepCalm, applyCheats, autoAdvance, autoOn, clearIdleBattle, endIdleStage, fullAuto, idleIntro, idleTick, lightObelisks, preloadIdleNext, saveIdleBattle, startIdle, trackIdleRun } from './idleui.js?v=186';
+import { shopOpen, closeShop, toggleShop, renderShop, buyUpgrade, initShopUi } from './shopui.js?v=186';
+import { Expedition, stages, perks } from './expedition.js?v=186';
+import { Idle, fmtBig, upgrades, generals, council } from './idle.js?v=186';
+
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=186';
+import { MapView, mapScale, hexToRgb, label, pill, unitSprite, pageRect, setFigureStyle } from './render.js?v=186';
+import { previewBuildings, capitalObelisk } from './structures.js?v=186';
+import { initTune, tuneChanges } from './tune.js?v=186';
+import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=186';
+import { cam, setCam, setZoomMax, boostFor, pinBoost, focusHome, bindCanvas, resetInput, isBoostLocked, setBoostLock, cancelBoostTimer, isMouseOver, initBattleInput } from './battleinput.js?v=186';
+import { initFogNoise } from './fogui.js?v=186';
+
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
 const $ = (id) => document.getElementById(id);
@@ -313,7 +313,6 @@ function startSkirmish() {
   }, 'skirmish');
 }
 
-const colorOfFaction = (f) => (f < 0 ? neutral : colors[battle.factions[f].color]);
 const isMine = (sid) => sid >= 0 && battle.segs[sid].owner === 0;
 const canTarget = (from, to) => from >= 0 && to >= 0 && from !== to && battle.segs[from].adj.includes(to);
 
@@ -1528,7 +1527,7 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 // automated tests (navigator.webdriver) and ?nointro skip the first-launch intro, ?intro forces it
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=185').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
+  return import('./intro.js?v=186').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
 }
 $('m-intro').onclick = playIntro;
 {

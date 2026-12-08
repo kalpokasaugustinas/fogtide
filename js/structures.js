@@ -19,7 +19,7 @@ function rnd(i, j, s) {
 //   gable: plain pitched roof · steep: tall turf roof, plank walls · flat: flat roof, parapet, small
 //   windows · pagoda: curved two-tier roof with upturned eaves · tudor: white walls with dark timber
 //   beams · gothic: tall pointed slate roof, lit window · tropical: bamboo walls, round straw roof
-export const palettes = {
+const palettes = {
   classic: { wall: [244, 240, 230], roof: [178, 92, 70], stone: [196, 192, 182], stoneDark: [140, 136, 128], kind: 'gable' },
   nordic: { wall: [156, 116, 82], roof: [96, 126, 86], stone: [150, 156, 160], stoneDark: [94, 100, 108], kind: 'steep' },
   desert: { wall: [236, 210, 164], roof: [200, 156, 100], stone: [224, 198, 152], stoneDark: [172, 142, 100], kind: 'flat' },
@@ -50,7 +50,7 @@ function shadow(x, cx, cy, rx, ry) {
 
 // mausoleum (relic tile): stepped plinth, pale stone body with a shaded side, two columns, slate
 // pediment, a dark doorway with warm candlelight. cx, cy = middle of the front step on the ground
-export function mausoleum(x, cx, cy, u) {
+function mausoleum(x, cx, cy, u) {
   const pale = [222, 216, 200], side = [176, 170, 156], slate = [78, 82, 96], slateD = [56, 58, 70];
   shadow(x, cx + u * 1.2, cy, u * 3.4, u * 0.8);
   x.fillStyle = css(side); x.fillRect(cx - u * 2.8, cy - u * 0.5, u * 5.6, u * 0.55);          // bottom step

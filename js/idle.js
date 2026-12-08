@@ -12,9 +12,9 @@
 //     and Fog climb to K, M, B... while the battles stay the same size
 //   - enemy strength: bots attack, defend and grow stronger every stage, so upgrades are needed to
 //     keep going. upgrades never make enemies stronger
-import { personalities, pickBuilding } from './ai.js?v=185';
-import { rng, hops } from './mapgen.js?v=185';
-import { effects, rules } from './config.js?v=185';
+import { personalities, pickBuilding } from './ai.js?v=186';
+import { rng, hops } from './mapgen.js?v=186';
+import { effects, rules } from './config.js?v=186';
 
 export const idleCfg = {
   display: 1.45,      // shown numbers (troops, Fog) grow x1.45 per stage
@@ -73,12 +73,12 @@ export function stageSpec(n) {
 // foglets on side 0's tiles (sim units), the top bar's Foglets count: what wisp wells pay on
 export const heldFoglets = (b) => { let n = 0; for (const q of b.segs) if (q.owner === 0) n += q.troops; return n; };
 export const displayScale = (n) => idleCfg.display ** (n - 1);
-export const enemyPower = (n) => idleCfg.enemyBase * idleCfg.enemyAtk ** (n - 1);
+const enemyPower = (n) => idleCfg.enemyBase * idleCfg.enemyAtk ** (n - 1);
 const enemyGrowthAt = (n) => idleCfg.enemyGrowthBase * idleCfg.enemyGrowth ** (n - 1);
 // the marksman's arrows grow x archerGrow per year (x1 in year 1, x4.1 in year 22 at 1.07): a flat
 // rate shrank to nothing next to enemy tiles that refill 1.14x faster every year (#139)
 export const archerYear = (n) => idleCfg.archerGrow ** (n - 1);
-export const bossMist = (n) => Math.max(1, Math.round((n / 10) ** idleCfg.mistExp));
+const bossMist = (n) => Math.max(1, Math.round((n / 10) ** idleCfg.mistExp));
 
 // upgrade tree: 4 branches (columns in the right-side panel), each forks into two paths
 // (passive-tree style); 3 bridge nodes on the bottom row join neighbouring branches. the old
@@ -99,7 +99,6 @@ export const branches = [
   { id: 'growth', icon: '🌱', name: 'Growth', ang: 54, color: '#33b366' },
   { id: 'fog', icon: '🌫️', name: 'Wisp', ang: 126, color: '#16a3b5' },
 ];
-export const bridgeColor = '#e0961a';   // bridge nodes (between two branches) are gold
 export const upgrades = [
   // offense: blades, then the blitz path (march -> conscription -> plunder) and the might path
   // (veterans -> volley: the Marksman's arrows); both lead to mist blades
@@ -143,7 +142,7 @@ export const upgrades = [
   { id: 'mistgarden', branch: 'bridge', ring: 4, ang: 90, or: true, needs: [['harvest', 1], ['wells', 2]], icon: '🌸', name: 'Mist garden', base: 27000, grow: 2.6, max: 4, value: (l) => 1 + 0.08 * l, text: (v) => `wisp wells ${pctUp(v)}` },
 ];
 export const upgradeById = Object.fromEntries(upgrades.map((u) => [u.id, u]));
-export const isLegacy = (id) => upgradeById[id]?.cur === 'mist';
+const isLegacy = (id) => upgradeById[id]?.cur === 'mist';
 
 // ---------- war council: 4 seats, generals give the orders (the old command branch) ----------
 // generals are unlocked with Mist only, in any order; every unlock raises the next price. a
@@ -215,7 +214,7 @@ const retired = { auto: [40, 2.6], autoneutral: [200, 1], signals: [300, 2.5], r
 
 // sample "other player" profiles (v1: made up; later: real profiles from the online board)
 // lean = how the profile's strength is split (atk / def / growth), total stays at the stage's level
-export const sampleProfiles = [
+const sampleProfiles = [
   { name: 'Mistwalker', lean: { atk: 1.15, def: 0.95, growth: 0.95 } },
   { name: 'Tidecaller', lean: { atk: 0.95, def: 1.15, growth: 0.95 } },
   { name: 'Greyhaven', lean: { atk: 1, def: 1, growth: 1.12 } },

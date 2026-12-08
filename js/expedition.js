@@ -7,9 +7,9 @@
 //   - pick 1 of 3 perks
 // bots scale with you: base troops + 70% of your carried people, and capitals with the same
 // total bonus strength in a random mix. losing a stage ends the run.
-import { effects } from './config.js?v=185';
-import { personalities } from './ai.js?v=185';
-import { rng } from './mapgen.js?v=185';
+import { effects } from './config.js?v=186';
+import { personalities } from './ai.js?v=186';
+import { rng } from './mapgen.js?v=186';
 
 export const stages = [
   { name: 'Valley', detail: 1, cells: 12, bots: 1, shape: 'random', neutral: [0.12, 0.3] },
@@ -21,8 +21,8 @@ export const stages = [
 
 // neutral scaling in stages 2-5: garrison x sqrt(carried troops / campBase), at most campMax;
 // campShare of the neutral tiles (biggest first) are camps with a further x campBoost
-export const campBase = 150, campMax = 4, campShare = 0.3, campBoost = 1.5;
-export const botCarry = 0.7;   // share of the player's carried people each bot starts with
+const campBase = 150, campMax = 4, campShare = 0.3, campBoost = 1.5;
+const botCarry = 0.7;   // share of the player's carried people each bot starts with
 
 // perks: mods are multipliers unless noted (capitalDef, loot are added; fort replaces x1.75)
 export const perks = [

@@ -1,11 +1,11 @@
 // idle shop: the upgrade tree (Wisp), the Legacy tab (Mist) and the War Council tab in one panel on the
 // right. main.js hands in the state it owns (screen, mode, battle, numScale ...) through initShopUi
-import { track } from './analytics.js?v=185';
-import { idle } from './idleui.js?v=185';
-import { fmtBig, upgrades, upgradeById, branches, displayScale, generals, generalById, council, archerYear } from './idle.js?v=185';
-import { drawGeneral } from './generals.js?v=185';
-import { sfx } from './audio.js?v=185';
-import { factionColors } from './config.js?v=185';
+import { track } from './analytics.js?v=186';
+import { idle } from './idleui.js?v=186';
+import { fmtBig, upgrades, upgradeById, branches, displayScale, generals, generalById, council, archerYear } from './idle.js?v=186';
+import { drawGeneral } from './generals.js?v=186';
+import { sfx } from './audio.js?v=186';
+import { factionColors } from './config.js?v=186';
 
 const $ = (id) => document.getElementById(id);
 const shown = (id) => !$(id).classList.contains('hidden');
@@ -30,7 +30,7 @@ const glyphOf = (u) => (u.cur === 'mist' ? 'g-mist' : u.branch === 'bridge' ? 'g
 // the panel only opens during a running idle battle (Fog is spent while playing)
 let shopCloseT = 0;
 export const shopOpen = () => !$('idle-shop').classList.contains('hidden') && !$('idle-shop').classList.contains('closing');
-export function openShop(tab = shopTab) {
+function openShop(tab = shopTab) {
   if (M.screen !== 'battle' || M.mode !== 'idle' || shown('end') || M.zooming || document.querySelector('.year-band')) return;   // not over the year-won band
   clearTimeout(shopCloseT);
   shopTab = tab; shopKey = '';
@@ -106,7 +106,7 @@ export function renderShop() {
   renderShopDetail();
 }
 // card under the tree: what the selected upgrade does now and next, what it needs, buy button
-export function renderShopDetail() {
+function renderShopDetail() {
   // numbers at the running stage's scale (from the menu: the stage the next run starts at)
   const u = upgradeById[shopSel], l = idle.lvl(u.id), sc = M.mode === 'idle' && M.screen === 'battle' ? M.numScale : displayScale(idle.stage), maxed = idle.maxed(u.id);
   const now = l ? u.text(u.value(l), sc, idle) : '', next = u.text(u.value(l + 1), sc, idle);

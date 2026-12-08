@@ -7,9 +7,9 @@
 // game's own drawFoglet / previewBuildings / drawObelisk; placeholder score + sound effects are synthesized
 // with web audio from the same shot list. loaded with import() only when it plays (main.js playIntro).
 // first version from mockups/intro-trailer.html: meant to be improved (art, real music, voice).
-import { drawFoglet } from './render.js?v=185';
-import { previewBuildings, drawObelisk } from './structures.js?v=185';
-import { audioPrefs, duckMusic } from './audio.js?v=185';
+import { drawFoglet } from './render.js?v=186';
+import { previewBuildings, drawObelisk } from './structures.js?v=186';
+import { audioPrefs, duckMusic } from './audio.js?v=186';
 
 const W = 1280, H = 720;
 const BLUE = '#2f74d6', GREY = 'rgb(126,128,140)';
@@ -865,26 +865,6 @@ function stopAudio() {
   g.out.gain.setTargetAtTime(0, g.ac.currentTime, 0.03);
   setTimeout(() => { for (const s of g.srcs) { try { s.stop(); } catch (e) { /* already stopped */ } } g.out.disconnect(); }, 250);
 }
-// offline render of the whole score (wav download, and a level check for tests)
-export async function renderScore() {
-  const sr = 44100, oac = new OfflineAudioContext(2, Math.ceil(sr * (END + 2)), sr);
-  buildScore(audioGraph(oac, oac.destination), 0, 0);
-  return oac.startRendering();
-}
-export function toWav(buf) {
-  const n = buf.length, ch = buf.numberOfChannels, dv = new DataView(new ArrayBuffer(44 + n * ch * 2));
-  const ws = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
-  ws(0, 'RIFF'); dv.setUint32(4, 36 + n * ch * 2, true); ws(8, 'WAVE'); ws(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
-  dv.setUint32(24, buf.sampleRate, true); dv.setUint32(28, buf.sampleRate * ch * 2, true); dv.setUint16(32, ch * 2, true); dv.setUint16(34, 16, true); ws(36, 'data'); dv.setUint32(40, n * ch * 2, true);
-  const data = [...Array(ch)].map((_, c) => buf.getChannelData(c));
-  for (let i = 0, o = 44; i < n; i++) for (let c = 0; c < ch; c++, o += 2) dv.setInt16(o, Math.max(-1, Math.min(1, data[c][i])) * 32767, true);
-  return new Blob([dv], { type: 'audio/wav' });
-}
-export const scoreLevels = async () => {                                       // per-second peak / rms (for headless checks)
-  const b = await renderScore(), d = b.getChannelData(0), sr = b.sampleRate, out = [];
-  for (let s = 0; s < Math.floor(d.length / sr); s++) { let pk = 0, sq = 0; for (let i = s * sr; i < (s + 1) * sr; i++) { const v = Math.abs(d[i]); if (v > pk) pk = v; sq += v * v; } out.push([+pk.toFixed(3), +Math.sqrt(sq / sr).toFixed(3)]); }
-  return out;
-};
 
 
 // =====================================================================================

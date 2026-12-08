@@ -49,7 +49,7 @@ function sdTriangle(px, py, r) {
 }
 
 // terrain codes for cells that aren't land segments
-export const terrainTypes = { sea: 0, lake: 1, mountain: 2 };
+const terrainTypes = { sea: 0, lake: 1, mountain: 2 };
 
 // shape: a key of shapes, 'random' (picked from the seed) or 'world' (noise continents with islands,
 // linked by sea routes). obstacles: carve lakes + mountain ranges
