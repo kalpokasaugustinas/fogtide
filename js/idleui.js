@@ -1,18 +1,18 @@
 // idle mode (the campaign): endless zoom-out, Fog from defeated foglets buys upgrades. state, the stage
 // end / year-won / loss / Fog Tide cards, the saved battle, background preparation of the next stage,
 // full auto (tests) and the desktop tune panel. main.js hands in what it owns through initIdleUi
-import { rules, themes, testing, factionColors } from './config.js?v=189';
-import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=189';
-import { track } from './analytics.js?v=189';
-import { Battle } from './battle.js?v=189';
-import { personalities } from './ai.js?v=189';
-import { openCmap, ordinal } from './campaignui.js?v=189';
-import { islandShape } from './expedition.js?v=189';
-import { Idle, fmtBig, upgrades, idleCfg, heldFoglets } from './idle.js?v=189';
-import { sfx, setTrack } from './audio.js?v=189';
-import { MapView, mapScale, cloudTexture, hexToRgb } from './render.js?v=189';
-import { cheats, saveCheats } from './profile.js?v=189';
-import { outlineLoops } from './outline.js?v=189';
+import { rules, themes, testing, factionColors } from './config.js?v=190';
+import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=190';
+import { track } from './analytics.js?v=190';
+import { Battle } from './battle.js?v=190';
+import { personalities } from './ai.js?v=190';
+import { openCmap, ordinal } from './campaignui.js?v=190';
+import { islandShape } from './expedition.js?v=190';
+import { Idle, fmtBig, upgrades, idleCfg, heldFoglets } from './idle.js?v=190';
+import { sfx, setTrack } from './audio.js?v=190';
+import { MapView, mapScale, cloudTexture, hexToRgb } from './render.js?v=190';
+import { cheats, saveCheats } from './profile.js?v=190';
+import { outlineLoops } from './outline.js?v=190';
 
 const $ = (id) => document.getElementById(id);
 const colors = factionColors.map(hexToRgb);
