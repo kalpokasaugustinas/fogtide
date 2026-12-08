@@ -1,23 +1,23 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, traits } from './config.js?v=187';
-import { generateMap, rng } from './mapgen.js?v=187';
-import { initAnalytics, track } from './analytics.js?v=187';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=187';
-import { Battle } from './battle.js?v=187';
-import { personalities } from './ai.js?v=187';
-import { campaign, cv, setPicked, getCmap, paintCampaign, drawCampaign, closeCmap, cmapGo, drawCmap, initCampaignUi } from './campaignui.js?v=187';
-import { idle, fogLog, mistShown, floodSkip, initIdleUi, resetIdleCounters, loadIdle, setPrepCalm, applyCheats, autoAdvance, autoOn, clearIdleBattle, endIdleStage, fullAuto, idleIntro, idleTick, lightObelisks, preloadIdleNext, saveIdleBattle, startIdle, trackIdleRun } from './idleui.js?v=187';
-import { shopOpen, closeShop, toggleShop, renderShop, buyUpgrade, initShopUi } from './shopui.js?v=187';
-import { Expedition, stages, perks } from './expedition.js?v=187';
-import { Idle, fmtBig, upgrades, generals, council } from './idle.js?v=187';
+import { rules, buildings, effects, factionColors, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, traits } from './config.js?v=188';
+import { generateMap, rng } from './mapgen.js?v=188';
+import { initAnalytics, track } from './analytics.js?v=188';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=188';
+import { Battle } from './battle.js?v=188';
+import { personalities } from './ai.js?v=188';
+import { campaign, cv, setPicked, getCmap, paintCampaign, drawCampaign, closeCmap, cmapGo, drawCmap, initCampaignUi } from './campaignui.js?v=188';
+import { idle, fogLog, mistShown, floodSkip, initIdleUi, resetIdleCounters, loadIdle, setPrepCalm, applyCheats, autoAdvance, autoOn, clearIdleBattle, endIdleStage, fullAuto, idleIntro, idleTick, lightObelisks, preloadIdleNext, saveIdleBattle, startIdle, trackIdleRun } from './idleui.js?v=188';
+import { shopOpen, closeShop, toggleShop, renderShop, buyUpgrade, initShopUi } from './shopui.js?v=188';
+import { Expedition, stages, perks } from './expedition.js?v=188';
+import { Idle, fmtBig, upgrades, generals, council } from './idle.js?v=188';
 
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=187';
-import { MapView, mapScale, hexToRgb, label, pill, unitSprite, pageRect, setFigureStyle } from './render.js?v=187';
-import { previewBuildings, capitalObelisk } from './structures.js?v=187';
-import { initTune, tuneChanges } from './tune.js?v=187';
-import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=187';
-import { cam, setCam, setZoomMax, boostFor, pinBoost, focusHome, bindCanvas, resetInput, isBoostLocked, setBoostLock, cancelBoostTimer, isMouseOver, initBattleInput } from './battleinput.js?v=187';
-import { initFogNoise } from './fogui.js?v=187';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=188';
+import { MapView, mapScale, hexToRgb, label, pill, unitSprite, pageRect, setFigureStyle } from './render.js?v=188';
+import { previewBuildings, capitalObelisk } from './structures.js?v=188';
+import { initTune, tuneChanges } from './tune.js?v=188';
+import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=188';
+import { cam, setCam, setZoomMax, boostFor, pinBoost, focusHome, bindCanvas, resetInput, isBoostLocked, setBoostLock, cancelBoostTimer, isMouseOver, initBattleInput } from './battleinput.js?v=188';
+import { initFogNoise } from './fogui.js?v=188';
 
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
@@ -1527,7 +1527,7 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 // automated tests (navigator.webdriver) and ?nointro skip the first-launch intro, ?intro forces it
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=187').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
+  return import('./intro.js?v=188').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
 }
 $('m-intro').onclick = playIntro;
 {
