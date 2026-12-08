@@ -1,20 +1,21 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=179';
-import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=179';
-import { initAnalytics, track } from './analytics.js?v=179';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=179';
-import { Battle } from './battle.js?v=179';
-import { personalities } from './ai.js?v=179';
-import { Campaign } from './campaign.js?v=179';
-import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=179';
-import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets, archerYear } from './idle.js?v=179';
-import { drawGeneral } from './generals.js?v=179';
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=179';
-import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=179';
-import { previewBuildings, capitalObelisk } from './structures.js?v=179';
-import { initTune, tuneChanges } from './tune.js?v=179';
-import { initFogNoise } from './fogui.js?v=179';
-import { outlineLoops } from './outline.js?v=179';
+import { rules, buildings, effects, factionColors, factionNames, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, themes, traits, testing } from './config.js?v=180';
+import { generateMap, rng, spreadStarts, equalizeStarts } from './mapgen.js?v=180';
+import { initAnalytics, track } from './analytics.js?v=180';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=180';
+import { Battle } from './battle.js?v=180';
+import { personalities } from './ai.js?v=180';
+import { Campaign } from './campaign.js?v=180';
+import { Expedition, stages, perks, scoring, islandShape } from './expedition.js?v=180';
+import { Idle, fmtBig, upgrades, upgradeById, branches, bridgeColor, displayScale, generals, generalById, council, idleCfg, stageSpec, heldFoglets, archerYear } from './idle.js?v=180';
+import { drawGeneral } from './generals.js?v=180';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=180';
+import { MapView, mapScale, hexToRgb, shade, label, pill, unitSprite, pagePoint, pageRect, cloudTexture, setFigureStyle } from './render.js?v=180';
+import { previewBuildings, capitalObelisk } from './structures.js?v=180';
+import { initTune, tuneChanges } from './tune.js?v=180';
+import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, saveCheats, quickWins, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=180';
+import { initFogNoise } from './fogui.js?v=180';
+import { outlineLoops } from './outline.js?v=180';
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
 const $ = (id) => document.getElementById(id);
@@ -48,11 +49,7 @@ if (!desktop && !hostOk(location.hostname) || (framedBy !== null && !hostOk(fram
 const params = new URLSearchParams(location.search);
 // ui zoom (1 = designed size 1280x720, 1.5 at 1080p), kept in sync by syncRotation; map labels use it
 let uiK = 1;
-// settings saved in the browser: uiSize = interface size multiplier (0.85 / 1 / 1.2),
-// figures = foglet look (polished = classic default, faces, worn = battle-worn)
-const settings_key = 'frontlines.settings';
-const settings = (() => { try { return { uiSize: 1, ...JSON.parse(localStorage.getItem(settings_key)) }; } catch { return { uiSize: 1 }; } })();
-function saveSettings() { try { localStorage.setItem(settings_key, JSON.stringify(settings)); } catch { /* not saved */ } }
+// settings, profile and other saved flags: profile.js
 setFigureStyle(settings.figures);   // apply the saved foglet look before anything is drawn
 const autoplay = params.has('autoplay');   // test mode: the player side is played by a bot too
 
@@ -158,10 +155,7 @@ let numScale = 1;
 const num = (v) => (numScale === 1 ? Math.floor(v) : fmtBig(v * numScale));
 
 // ---------- commander profile: your colour, troop style and building style ----------
-const profileKey = 'frontlines.profile';
-let profile = { color: 0, troops: 'soldier', buildings: 'classic' };
-try { profile = { ...profile, ...JSON.parse(localStorage.getItem(profileKey) || '{}') }; } catch { /* private mode: defaults */ }
-function saveProfile() { try { localStorage.setItem(profileKey, JSON.stringify(profile)); } catch { /* not saved */ } syncBands(); }
+onProfileSaved(() => syncBands());
 
 // give every side its look: the player gets the profile (and swaps colours with the bot that had
 // it), bots get a random troop / building style, different from each other where possible
@@ -1768,9 +1762,6 @@ function drawCmap(ctx) {
 
 // ---------- desktop tune panel (exe, or ?cheats): stronger foglets, instant / auto win, faster years ----------
 const cheatsOn = desktop || /[?&]cheats(=|&|$)/.test(location.search);
-const cheatKey = 'fogtide.cheats';
-const cheats = (() => { try { return { power: 1, clock: 1, autoWin: false, ...JSON.parse(localStorage.getItem(cheatKey) ?? '{}') }; } catch { return { power: 1, clock: 1, autoWin: false }; } })();
-function saveCheats() { try { localStorage.setItem(cheatKey, JSON.stringify(cheats)); } catch { /* not saved */ } }
 function applyCheats() {
   if (!idle) return;
   idle.cheatPower = cheatsOn ? cheats.power : 1;
@@ -2527,9 +2518,6 @@ function renderMenuStats() {
   renderHub();
   $('m-idle').textContent = id.stage > 1 ? `Continue: year ${id.stage}` : 'Light the obelisks · drive back the Fog';
 }
-const wins_key = 'frontlines.quickwins';
-function quickWins() { try { return +localStorage.getItem(wins_key) || 0; } catch { return 0; } }
-function addQuickWin() { try { localStorage.setItem(wins_key, quickWins() + 1); } catch { /* storage blocked */ } }
 
 // ---------- offline play + install ----------
 // service worker (sw.js, one cache per build): the game starts without internet once it has been
@@ -2580,15 +2568,14 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 // intro cutscene (js/intro.js, loaded only when it plays): on first launch and from the menu.
 // the web version asks for a click first (sound needs a user gesture); the exe autoplays.
 // automated tests (navigator.webdriver) and ?nointro skip the first-launch intro, ?intro forces it
-const introKey = 'fogtide.introSeen';
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=179').then((m) => m.playIntro({ click: !desktop })).then(() => { try { localStorage.setItem(introKey, '1'); } catch { /* storage blocked */ } });
+  return import('./intro.js?v=180').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
 }
 $('m-intro').onclick = playIntro;
 {
   const q = new URLSearchParams(location.search);
-  let seen = false; try { seen = !!localStorage.getItem(introKey); } catch { /* storage blocked */ }
+  const seen = !!flagGet(flagKeys.intro);
   if (q.has('intro') || (!seen && !navigator.webdriver && !q.has('nointro'))) playIntro();
 }
 
@@ -2877,17 +2864,15 @@ function drawFx(ctx, fs) {
 // shown before the first quick battle / conquest (and from the help). each step tells the player
 // one move; hold steps stop time until it's made (only that move is allowed), the 'time' step lets
 // it run to show growth and the speed buttons. the rival bot sleeps until the last step.
-const tutorKey = 'frontlines.tutorial';
 let tutor = null, tutorWanted = false, afterTutor = null;   // tutor = { step, t, home, target, rival }
-function tutorSeen() { try { return localStorage.getItem(tutorKey) === '1'; } catch { return false; } }
+function tutorSeen() { return flagGet(flagKeys.tutorial) === '1'; }
 // the first campaign offers the tutorial once, even after a quick battle's tutorial
-const campTutorKey = 'fogtide.campaignTutorial';
-function campTutorSeen() { try { return localStorage.getItem(campTutorKey) === '1'; } catch { return false; } }
-function markTutorSeen() { if (!tutorSeen()) track('tutorial-done'); try { localStorage.setItem(tutorKey, '1'); } catch { /* not saved */ } }
+function campTutorSeen() { return flagGet(flagKeys.campaignTutorial) === '1'; }
+function markTutorSeen() { if (!tutorSeen()) track('tutorial-done'); flagSet(flagKeys.tutorial); }
 
 function startTutorial(next = null) {
   afterTutor = next;
-  if (next === startIdle) try { localStorage.setItem(campTutorKey, '1'); } catch { /* not saved */ }   // offered once
+  if (next === startIdle) flagSet(flagKeys.campaignTutorial);   // offered once
   startBattle({
     seed: 20261103, cells: 9, shape: 'blob', neutral: [0.2, 0.3], relics: 0, theme: 'summer',
     factions: [{ ai: false, color: 0 }, { ai: true, color: 1, think: 1e9, personality: personalities.turtle }],
