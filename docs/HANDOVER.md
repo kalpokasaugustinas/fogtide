@@ -6,7 +6,7 @@ Read before changing code. Update in the same commit as the change. Full code ma
 - `js/ai.js`: bot personalities; picks buildings by payback (barracks value halved).
 - `js/mapgen.js` / `js/mapworker.js`: seeded island maps; idle prebuilds the next map on the main thread.
 - `js/render.js`, `js/viewprep.js`, `js/structures.js`, `js/foglets.js`: canvas drawing with cached layers/sprites.
-- `js/main.js`: screens, HUD, input (right click send, Q/E send %, 1-5 build, Esc, U upgrades, C war council, A generals on/off).
+- `js/main.js`: boot, screens, HUD, frame loop; wires the split-out UI modules: `js/profile.js` (localStorage settings / profile), `js/campaignui.js` (campaign map + idle start screen), `js/idleui.js` (idle mode UI), `js/shopui.js` (upgrade tree + council tab), `js/battleinput.js` (camera + input: right click send, Q/E send %, 1-5 build, Esc, U upgrades, C war council, A generals on/off). They get main's state through `init*({...})` getters, no circular imports. `js/render.js` re-exports `js/colors.js`, `js/sprites.js`, `js/uihelpers.js`.
 - `js/campaign.js`, `js/expedition.js`: conquest/campaign modes. `js/idle.js`: idle mode (own save key, upgrade tree, `idleCfg`). `js/generals.js`: War Council portraits (rules live in `idle.js`: `generals`, `council`, `autoTick`).
 - `js/fogui.js` + `pc.css` (after `style.css`): fog & ink PC UI. `js/config.js`: balance numbers. `js/tune.js`: `?tune=1` panel.
 - `desktop/`: Electron shell (app:// scheme); `tools/build_desktop.py` builds it, `tools/desktop_check.py` checks the exe.
@@ -63,7 +63,6 @@ Read before changing code. Update in the same commit as the change. Full code ma
 ## Known issues
 - Intro is a first draft the user wants improved: drawn at 1280x720 and scaled (soft on 1080p+), synthesized placeholder music / laugh, simple first-person art. `mockups/intro-trailer.html` holds an older copy of the same code (it does not import js/intro.js).
 - `idle_test.py` sometimes fails with one `ERR_CONNECTION_REFUSED` console error (the local server starts after a fixed 1 s sleep); a re-run passes.
-- `tools/idle_economy_test.py`: boss Mist check fails and the Mist veil click times out (stale since the right-side panel, build 130); later checks don't run.
 - Skirmish bot sim seed 104 stalemated (>1200 game s) in the smoke test; check the quiet-end rule for skirmish.
 - Idle: stage 20 is a wall (2-3 h in); capped specials max out by run ~3 (thin late game).
 - Bots rarely choose barracks; walls/recruiters/march/masons perks ~50% (no effect for bots).
@@ -72,6 +71,8 @@ Read before changing code. Update in the same commit as the change. Full code ma
 - Tutorial: pressing Next on the zoom-in step without zooming auto-finishes the zoom-out step (camera is already at 1x).
 
 ## How to verify
+- `python tools/run_tests.py`: runs the 11 test scripts, table + exit code (about 6 min). `python tools/refactor_shots.py` (baseline) / `--compare tools/shots/baseline`: screenshot diff for refactors.
+- Also in the suite: `battle_rules_test.py`, `profile_test.py`, `expedition_test.py`, `perks_routes_test.py` (headless rule checks).
 - `python tools/trailer_test.py`: trailer adapter setup (skirmish + campaign), pinBoost holds the render boost while the camera moves.
 - `python tools/intro_test.py`: intro overlay, begin card, every shot renders without errors, esc / skip, remembered, menu replay, tests skip it.
 - `python tools/resize_test.py`: a 1 px window change keeps the menu map layers, a real resize rebuilds them.

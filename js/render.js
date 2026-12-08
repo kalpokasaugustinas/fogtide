@@ -5,16 +5,16 @@
 // map grid with marching squares + chaikin smoothing, so nothing looks pixelated at any size.
 // layers (display resolution, cached): under (shadow, lakes, cliff) -> top (ground, building scenes, owner
 // overlays, borders, rocks, trees; repainted when owners, buildings or the selection change)
-import { themes, fogTwirl } from './config.js?v=186';
-import * as structures from './structures.js?v=186';
-import { outline, loopsToPath, segBoxes } from './outline.js?v=186';
-import { mix, hash, groundPixels, coastSteps, placeTrees, measureIsland } from './viewprep.js?v=186';
+import { themes, fogTwirl } from './config.js?v=187';
+import * as structures from './structures.js?v=187';
+import { outline, loopsToPath, segBoxes } from './outline.js?v=187';
+import { mix, hash, groundPixels, coastSteps, placeTrees, measureIsland } from './viewprep.js?v=187';
 export { mix };
-import { hexToRgb, shade, css } from './colors.js?v=186';
+import { hexToRgb, shade, css } from './colors.js?v=187';
 export { hexToRgb, shade };
-export { figureStyles, setFigureStyle, drawFoglet, unitSprite } from './sprites.js?v=186';
-import { pagePoint, pageRect } from './uihelpers.js?v=186';
-export { pagePoint, pageRect, label, pill } from './uihelpers.js?v=186';
+export { figureStyles, setFigureStyle, drawFoglet, unitSprite } from './sprites.js?v=187';
+import { pagePoint, pageRect } from './uihelpers.js?v=187';
+export { pagePoint, pageRect, label, pill } from './uihelpers.js?v=187';
 
 let shadowBlob = null;   // soft cloud-shadow sprite (MapView.drawAmbient), made once
 

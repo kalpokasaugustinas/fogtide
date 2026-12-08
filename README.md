@@ -118,7 +118,12 @@ Vanilla JS modules plus canvas 2D. No build step, no dependencies.
 | `js/battle.js` | battle simulation (fixed 0.1 s step, no drawing, runs headless) |
 | `js/ai.js` | bot decisions and personalities |
 | `js/campaign.js` | world map, empires, region difficulty, save/load |
-| `js/render.js` | island-diorama renderer: smooth vector outlines (marching squares), tilted camera, static layers + cached per-segment sprites (overlays, trees, buildings), troop pills |
+| `js/render.js` | island-diorama renderer (MapView): smooth vector outlines (marching squares), tilted camera, static layers + cached per-segment sprites (overlays, trees, buildings), troop pills; re-exports the three modules below |
+| `js/colors.js` | colour helpers (hexToRgb, shade, css) |
+| `js/sprites.js` | foglet drawing, faces, unit sprites, figure styles |
+| `js/uihelpers.js` | page-position helpers, cached `label` / `pill` badges, roundRect |
+| `js/foglets.js` | the menu's foglet bands, hops and taunts |
+| `js/fogui.js` | fog & ink UI: cloud noise texture and fog panels |
 | `js/expedition.js` | conquest stages, perks, carry-over maths, bot scaling, best run |
 | `js/idle.js` | idle mode: stage scaling, fogs, upgrades, war council (generals' rules), sample profiles, save (no dom) |
 | `js/generals.js` | war council portraits: the foglet drawn big with general gear and a standard |
@@ -127,7 +132,12 @@ Vanilla JS modules plus canvas 2D. No build step, no dependencies.
 | `audio/` | music + sfx mp3 files, `CREDITS.md` with authors and licences |
 | `tools/build_audio.py` | turns the downloaded tracks/clips into the files in `audio/` |
 | `js/structures.js` | building scenes that fill a segment: farmland, fort walls and towers, castle with soldiers, hospital, lab |
-| `js/main.js` | screens, input, HUD, frame loop |
+| `js/main.js` | boot, screen switching, HUD, battle loop; wires the UI modules below together |
+| `js/profile.js` | settings, profile, cheats and one-time flags in localStorage |
+| `js/campaignui.js` | the world campaign map and the idle campaign start screen |
+| `js/idleui.js` | idle mode UI: start / next-stage prep, idle save, ticks, full auto, obelisks, fog flood, year / loss cards |
+| `js/shopui.js` | idle shop: upgrade tree, War Council tab, buying |
+| `js/battleinput.js` | battle input and camera: pointer / pinch / wheel, zoom, tap, send, render boost |
 | `js/tune.js` | live tuning panel (`?tune=1`): sliders for the config.js numbers |
 | `sw.js` | service worker: offline play (one cache per build) |
 | `js/mapworker.js` | runs map generation in a background worker (the next conquest / idle map is built during the stage), plus fair starts, outline tracing and the idle prep's drawing (static layers + tile sprites as ImageBitmaps) |
@@ -154,6 +164,20 @@ python -m http.server 8000
 Open http://localhost:8000.
 
 ## Test
+Run everything (11 scripts in order, pass / fail table, total time, exit code 1 if any fails; about 6 minutes; `-v` prints full output; screenshots go to `tools/shots/`, gitignored):
+```
+python tools/run_tests.py
+```
+The suite: `smoke_test`, `idle_test`, `idle_economy_test`, `intro_test`, `campaign_fixes_test`, `resize_test`, `shop_anim_test`, `battle_rules_test` (send / capture / build / win rules, snapshot round trip), `profile_test` (idle save / load, buying, payouts, migration, world campaign), `expedition_test` (stages, perks, scoring, run save, mapgen determinism) and `perks_routes_test` (perk mods, relics, routes, reserve flow, archers). `ERR_CONNECTION_REFUSED` in the output is the offline analytics call and is ignored.
+
+Refactor check (screenshots of 6 screens: menu, skirmish after fixed ticks, campaign map, idle run, idle shop, end card; seeded, animations frozen):
+```
+python tools/refactor_shots.py                                   # saves tools/shots/baseline/
+python tools/refactor_shots.py --compare tools/shots/baseline    # shoots tools/shots/current/, prints changed-pixel % per screen, exit 1 above --max-diff (default 0.5%)
+```
+Make the baseline before a refactor (it is local, gitignored), compare after.
+
+Single scripts:
 ```
 python tools/smoke_test.py [screenshot_dir]
 ```
