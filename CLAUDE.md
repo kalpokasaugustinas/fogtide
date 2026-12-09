@@ -23,6 +23,7 @@ Product goals: muted, serious UI; no gameplay / balance changes unless asked. Ba
 - `outline.js`: marching-squares outline tracing, no dom.
 - `viewprep.js`: dom-free map view preparation (ground colours, coast, trees, island box).
 - `render.js`: `MapView`, the map renderer (cached layers: under, top, fog, overlays) and re-exports.
+- `rivers.js`: river footprint index (`nearRiver`, `riverInBox`) and `drawRivers`, plain functions over a MapView.
 - `structures.js`: building scenes drawn inside segments, obelisk.
 - `sprites.js`: foglet troop figure (`drawFoglet`) and cached unit sprites.
 - `colors.js`: colour helpers (`hexToRgb`, `shade`, `css`).
