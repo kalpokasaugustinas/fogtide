@@ -1,25 +1,26 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, traits } from './config.js?v=196';
-import { generateMap, rng } from './mapgen.js?v=196';
-import { initAnalytics, track } from './analytics.js?v=196';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=196';
-import { Battle } from './battle.js?v=196';
-import { personalities } from './ai.js?v=196';
-import { campaign, cv, setPicked, getCmap, paintCampaign, drawCampaign, closeCmap, cmapGo, drawCmap, initCampaignUi } from './campaignui.js?v=196';
-import { idle, fogLog, mistShown, floodSkip, initIdleUi, resetIdleCounters, loadIdle, setPrepCalm, applyCheats, autoAdvance, autoOn, clearIdleBattle, endIdleStage, fullAuto, idleIntro, idleTick, lightObelisks, preloadIdleNext, saveIdleBattle, startIdle, trackIdleRun } from './idleui.js?v=196';
-import { shopOpen, closeShop, toggleShop, renderShop, buyUpgrade, initShopUi } from './shopui.js?v=196';
-import { Expedition, stages, perks } from './expedition.js?v=196';
-import { Idle, fmtBig, upgrades, generals, council } from './idle.js?v=196';
+import { rules, buildings, effects, factionColors, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, traits } from './config.js?v=197';
+import { generateMap, rng } from './mapgen.js?v=197';
+import { initAnalytics, track } from './analytics.js?v=197';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=197';
+import { Battle } from './battle.js?v=197';
+import { personalities } from './ai.js?v=197';
+import { campaign, cv, setPicked, getCmap, paintCampaign, drawCampaign, closeCmap, cmapGo, drawCmap, initCampaignUi } from './campaignui.js?v=197';
+import { idle, fogLog, mistShown, floodSkip, initIdleUi, resetIdleCounters, loadIdle, setPrepCalm, applyCheats, autoAdvance, autoOn, clearIdleBattle, endIdleStage, fullAuto, idleIntro, idleTick, lightObelisks, preloadIdleNext, saveIdleBattle, startIdle, trackIdleRun } from './idleui.js?v=197';
+import { shopOpen, closeShop, toggleShop, renderShop, buyUpgrade, initShopUi } from './shopui.js?v=197';
+import { Expedition, stages, perks } from './expedition.js?v=197';
+import { Idle, fmtBig, upgrades, generals, council } from './idle.js?v=197';
 
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=196';
-import { MapView, mapScale, hexToRgb, label, pill, unitSprite, pageRect, setFigureStyle } from './render.js?v=196';
-import { previewBuildings, capitalObelisk } from './structures.js?v=196';
-import { initTune, tuneChanges } from './tune.js?v=196';
-import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=196';
-import { cam, setCam, setZoomMax, boostFor, pinBoost, focusHome, bindCanvas, resetInput, isBoostLocked, setBoostLock, cancelBoostTimer, isMouseOver, initBattleInput } from './battleinput.js?v=196';
-import { initFogNoise } from './fogui.js?v=196';
-import { mapOpts, mapKey, workerPaint, preloadMap, mapReady, getNextMap, workerInfo, nextMapFor, takeNextMap, themeOf, sliced, gpuStep } from './mapprep.js?v=196';
-import { initEndCard, fmtTime, boardHtml, campaignStatsHtml, showEnd, withdrawLook, endBattle } from './endcard.js?v=196';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=197';
+import { MapView, mapScale, hexToRgb, label, pill, unitSprite, pageRect, setFigureStyle } from './render.js?v=197';
+import { previewBuildings, capitalObelisk } from './structures.js?v=197';
+import { initTune, tuneChanges } from './tune.js?v=197';
+import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=197';
+import { cam, setCam, setZoomMax, boostFor, pinBoost, focusHome, bindCanvas, resetInput, isBoostLocked, setBoostLock, cancelBoostTimer, isMouseOver, initBattleInput } from './battleinput.js?v=197';
+import { initFogNoise } from './fogui.js?v=197';
+import { mapOpts, mapKey, workerPaint, preloadMap, mapReady, getNextMap, workerInfo, nextMapFor, takeNextMap, themeOf, sliced, gpuStep } from './mapprep.js?v=197';
+import { initDevTools, testWin } from './devtools.js?v=197';
+import { initEndCard, fmtTime, boardHtml, campaignStatsHtml, showEnd, withdrawLook, endBattle } from './endcard.js?v=197';
 
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
@@ -1304,7 +1305,7 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 // automated tests (navigator.webdriver) and ?nointro skip the first-launch intro, ?intro forces it
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=196').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
+  return import('./intro.js?v=197').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
 }
 $('m-intro').onclick = playIntro;
 {
@@ -1346,26 +1347,6 @@ $('campaign-back').onclick = () => show('menu');
 $('campaign-reset').onclick = () => {
   if (confirm('Reset campaign progress?')) { campaign.reset(); setPicked(-1); paintCampaign(); }
 };
-// testing aid: fill every tile you own to its cap (capital too)
-// test buttons (🧪 fill, 🏆 win): hidden unless the url has ?test, or on localhost
-if (!/[?&]test(=|&|$)/.test(location.search) && !/^(localhost|127\.)/.test(location.hostname)) for (const id of ['test-fill', 'test-win']) $(id).classList.add('hidden');
-$('test-fill').onclick = () => {
-  if (!battle) return;
-  for (const s of battle.segs) if (s.owner === 0) s.troops = s.cap;
-  flash('🧪 Your tiles are full');
-};
-// test: instant win. every bot tile (with its foglets) becomes yours and bot armies vanish; the
-// next sim step sees no bots left and ends the battle as won (conquest goes on to the perk card)
-$('test-win').onclick = () => testWin();
-function testWin() {
-  if (!battle || battle.state !== 'running') return;
-  for (const s of battle.segs) if (s.owner > 0) s.owner = 0;
-  battle.armies = battle.armies.filter((a) => a.owner === 0);
-  for (const f of battle.factions) if (f.id > 0) f.reserve = 0;
-  battle.version++;
-  battle.updateGrowth();
-  battle.step(rules.step);   // ends it now, even while paused
-}
 // leave: a finished battle goes straight back; a running one asks first (and pauses meanwhile)
 let pausedBeforeLeave = false;
 const leaveBattle = () => { $('leave').classList.add('hidden'); if (mode === 'campaign') show('campaign'); else withLoading(() => show('menu')); };
@@ -1996,10 +1977,26 @@ if (desk) {
 syncAudioButtons();
 renderMenuStats();
 
-// hooks for headless tests
+// hooks for headless tests: js/devtools.js (window.__fl, test buttons)
 // ?tune=1: live balance sliders; restart replays the current battle with the tuned values
 initTune(() => { if (lastStart && screen === 'battle') startBattle(...lastStart); });
 
-window.__fl = { pinBoost, get cam() { return { ...cam }; }, get zooming() { return zooming; }, skipFlood: () => floodSkip?.(), get menuView() { return mv; }, finishCampaign: () => { clearIdleBattle(); const r = idle.endCampaign(); idle.save(); return r; }, saveIdleBattle, lightObelisks, get cmap() { return getCmap(); }, cmapGo, testWin, cheats, applyCheats, tuneChanges, fogRise: () => fogRise($('idle-shop-btn')), setSpeed, skipCountdown: () => { countdown = 0; goFlash = 0; }, setCam, get nextMap() { return getNextMap(); }, get mapWorkerInfo() { return workerInfo(); }, get tutor() { return tutor; }, endTutor, nextTutor, campaign, startSkirmish, startBattle, startExpedition, get expedition() { return expedition; }, startIdle, get idle() { return idle; }, get nextPrep() { return nextPrep; }, buyUpgrade, get battle() { return battle; }, get view() { return bv; }, cview: cv, audioState, audioFiles };
+initDevTools({
+  get battle() { return battle; },
+  get bv() { return bv; },
+  get mv() { return mv; },
+  get zooming() { return zooming; },
+  get tutor() { return tutor; },
+  get expedition() { return expedition; },
+  skipCountdown: () => { countdown = 0; goFlash = 0; },
+  flash: (...a) => flash(...a),
+  fogRise: () => fogRise($('idle-shop-btn')),
+  setSpeed: (...a) => setSpeed(...a),
+  endTutor: (...a) => endTutor(...a),
+  nextTutor: (...a) => nextTutor(...a),
+  startSkirmish: (...a) => startSkirmish(...a),
+  startBattle: (...a) => startBattle(...a),
+  startExpedition: (...a) => startExpedition(...a),
+});
 initAnalytics();
 initOffline();
