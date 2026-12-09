@@ -1,24 +1,25 @@
 // app shell: menu, campaign map, battle screen, input and the frame loop
-import { rules, buildings, effects, factionColors, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, traits } from './config.js?v=195';
-import { generateMap, rng } from './mapgen.js?v=195';
-import { initAnalytics, track } from './analytics.js?v=195';
-import { makeBand, drawBand, dressBand } from './foglets.js?v=195';
-import { Battle } from './battle.js?v=195';
-import { personalities } from './ai.js?v=195';
-import { campaign, cv, setPicked, getCmap, paintCampaign, drawCampaign, closeCmap, cmapGo, drawCmap, initCampaignUi } from './campaignui.js?v=195';
-import { idle, fogLog, mistShown, floodSkip, initIdleUi, resetIdleCounters, loadIdle, setPrepCalm, applyCheats, autoAdvance, autoOn, clearIdleBattle, endIdleStage, fullAuto, idleIntro, idleTick, lightObelisks, preloadIdleNext, saveIdleBattle, startIdle, trackIdleRun } from './idleui.js?v=195';
-import { shopOpen, closeShop, toggleShop, renderShop, buyUpgrade, initShopUi } from './shopui.js?v=195';
-import { Expedition, stages, perks } from './expedition.js?v=195';
-import { Idle, fmtBig, upgrades, generals, council } from './idle.js?v=195';
+import { rules, buildings, effects, factionColors, colorNames, troopStyles, buildingStyles, neutralColor, themeNames, traits } from './config.js?v=196';
+import { generateMap, rng } from './mapgen.js?v=196';
+import { initAnalytics, track } from './analytics.js?v=196';
+import { makeBand, drawBand, dressBand } from './foglets.js?v=196';
+import { Battle } from './battle.js?v=196';
+import { personalities } from './ai.js?v=196';
+import { campaign, cv, setPicked, getCmap, paintCampaign, drawCampaign, closeCmap, cmapGo, drawCmap, initCampaignUi } from './campaignui.js?v=196';
+import { idle, fogLog, mistShown, floodSkip, initIdleUi, resetIdleCounters, loadIdle, setPrepCalm, applyCheats, autoAdvance, autoOn, clearIdleBattle, endIdleStage, fullAuto, idleIntro, idleTick, lightObelisks, preloadIdleNext, saveIdleBattle, startIdle, trackIdleRun } from './idleui.js?v=196';
+import { shopOpen, closeShop, toggleShop, renderShop, buyUpgrade, initShopUi } from './shopui.js?v=196';
+import { Expedition, stages, perks } from './expedition.js?v=196';
+import { Idle, fmtBig, upgrades, generals, council } from './idle.js?v=196';
 
-import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=195';
-import { MapView, mapScale, hexToRgb, label, pill, unitSprite, pageRect, setFigureStyle } from './render.js?v=195';
-import { previewBuildings, capitalObelisk } from './structures.js?v=195';
-import { initTune, tuneChanges } from './tune.js?v=195';
-import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=195';
-import { cam, setCam, setZoomMax, boostFor, pinBoost, focusHome, bindCanvas, resetInput, isBoostLocked, setBoostLock, cancelBoostTimer, isMouseOver, initBattleInput } from './battleinput.js?v=195';
-import { initFogNoise } from './fogui.js?v=195';
-import { initEndCard, fmtTime, boardHtml, campaignStatsHtml, showEnd, withdrawLook, endBattle } from './endcard.js?v=195';
+import { initAudio, sfx, setSfx, setMusic, setVolume, setTrack, audioPrefs, audioState, audioFiles } from './audio.js?v=196';
+import { MapView, mapScale, hexToRgb, label, pill, unitSprite, pageRect, setFigureStyle } from './render.js?v=196';
+import { previewBuildings, capitalObelisk } from './structures.js?v=196';
+import { initTune, tuneChanges } from './tune.js?v=196';
+import { settings, saveSettings, profile, saveProfile, onProfileSaved, cheats, addQuickWin, flagKeys, flagGet, flagSet } from './profile.js?v=196';
+import { cam, setCam, setZoomMax, boostFor, pinBoost, focusHome, bindCanvas, resetInput, isBoostLocked, setBoostLock, cancelBoostTimer, isMouseOver, initBattleInput } from './battleinput.js?v=196';
+import { initFogNoise } from './fogui.js?v=196';
+import { mapOpts, mapKey, workerPaint, preloadMap, mapReady, getNextMap, workerInfo, nextMapFor, takeNextMap, themeOf, sliced, gpuStep } from './mapprep.js?v=196';
+import { initEndCard, fmtTime, boardHtml, campaignStatsHtml, showEnd, withdrawLook, endBattle } from './endcard.js?v=196';
 
 initFogNoise();   // wisp texture for the fog panels (pc.css)
 
@@ -84,7 +85,7 @@ initIdleUi({
   get screen() { return screen; },
   get zooming() { return zooming; },
   get lastStart() { return lastStart; },
-  get nextMap() { return nextMap; },
+  get nextMap() { return getNextMap(); },
   get fxs() { return fxs; },
   get cam() { return cam; },
   get idleTideCard() { return idleTideCard; }, set idleTideCard(v) { idleTideCard = v; },
@@ -207,77 +208,17 @@ function wearProfile(factions) {
   me.skin = { troops: profile.troops, buildings: profile.buildings };
 }
 
-// next conquest map, built in a worker while the perk card is up; startBattle takes it when it
-// matches (else, or without worker support, it generates the map itself as before)
-let nextMap = null;   // { key, map | null, ready: promise that settles when the worker is done }
-const mapOpts = (setup) => ({ seed: setup.seed, cells: setup.cells, grid: rules.grid, shape: setup.shape ?? 'random', obstacles: true, detail: setup.detail ?? 1, stamp: setup.stamp ?? null });
-const mapKey = (o) => `${o.seed}|${o.cells}|${o.detail}|${o.shape}`;
-// one worker for the whole session (its modules load once, not on every stage); jobs are matched
-// by key, so a late answer for an older stage is ignored
-let mapWorker = null, mapWorkerFailed = false;
-const mapJobs = new Map();   // key -> resolve
-// paint jobs (idle prep: the next map view's layers and sprites drawn in the worker), id -> resolve
-const paintJobs = new Map();
-let paintId = 0;
-// resolves with the worker's paint result, or null (no worker, no OffscreenCanvas, error): the
-// caller then draws on the main thread in slices as before
-function workerPaint(key, theme, v, colors, fill) {
-  const w = getMapWorker();
-  if (!w || typeof OffscreenCanvas === 'undefined') return Promise.resolve(null);
-  const id = ++paintId;
-  const st = v.st.map((s) => ({ building: s.building, color: s.color, fill: s.fill, skin: s.skin, huts: s.huts }));
-  return new Promise((res) => {
-    paintJobs.set(id, (d) => { if (d.error) console.warn('worker paint failed:', d.error); res(d.res ?? null); });
-    w.postMessage({ paint: id, key, theme, size: v.size, dpr: v.dpr, st, colors, fill });
-  });
-}
-function getMapWorker() {
-  if (mapWorker || mapWorkerFailed) return mapWorker;
-  try {
-    // same ?v= build stamp as this module, so the worker never mixes old and new files
-    mapWorker = new Worker(new URL('./mapworker.js' + new URL(import.meta.url).search, import.meta.url), { type: 'module' });
-    mapWorker.onmessage = (e) => {
-      if (e.data.paint) { paintJobs.get(e.data.paint)?.(e.data); paintJobs.delete(e.data.paint); return; }
-      const { key, map } = e.data; mapJobs.get(key)?.(map); mapJobs.delete(key);
-    };
-    mapWorker.onerror = (e) => {
-      console.warn('map worker failed:', e.message); mapWorkerFailed = true; mapWorker = null;
-      for (const r of mapJobs.values()) r(null);
-      mapJobs.clear();
-      for (const r of paintJobs.values()) r({ error: 'worker failed' });
-      paintJobs.clear();
-    };
-  } catch { mapWorkerFailed = true; }   // no module workers: the stage generates its map on start
-  return mapWorker;
-}
-function preloadMap(setup) {
-  const opts = mapOpts(setup), key = mapKey(opts), w = getMapWorker();
-  const job = { key, map: null };
-  job.ready = w ? new Promise((res) => mapJobs.set(key, (map) => { job.map = map; res(); })) : Promise.resolve();
-  nextMap = job;
-  // the fair-start reshaping runs in the worker too (Battle uses map.starts when the count matches)
-  const starts = setup.equalStarts === false ? null : { k: setup.factions.length, capital: !!setup.factions[0]?.capital, seed: setup.seed };
-  w?.postMessage({ key, opts, starts, theme: themeOf(setup) });   // + the map view's prep for its climate
-}
-// the zoom-out waits (behind its snapshot) for a map the worker is still building, at most 7 s
-function mapReady(setup) {
-  const key = mapKey(mapOpts(setup));
-  if (nextMap?.key !== key || nextMap.map) return Promise.resolve();
-  return Promise.race([nextMap.ready, new Promise((r) => setTimeout(r, 7000))]);
-}
-
 let lastStart = null;   // tuning panel: 'restart round' replays the last battle setup
 // the battle for a setup: its map (the worker's if it built this one, else generated now; random
 // island shape + lakes/mountains, setup.shape can force a shape), every side dressed
 function makeBattle(setup) {
-  const opts = mapOpts(setup), pre = nextMap?.key === mapKey(opts) ? nextMap.map : null;
+  const opts = mapOpts(setup), pre = nextMapFor(mapKey(opts));
   const map = pre ?? generateMap(opts);
-  nextMap = null;
+  takeNextMap();
   if (autoplay) setup.factions[0] = { ai: true, color: 0, think: 1.5, personality: personalities.aggressive };
   dress(setup.factions, setup.seed);
   return new Battle(map, setup);
 }
-const themeOf = (setup) => setup.theme ?? themeNames[setup.seed % themeNames.length];
 // made = a battle already built by makeBattle (idle zoom-out: built and its map view set up in
 // slices behind the animation, so starting it here costs no frame)
 function startBattle(setup, m, rid = -1, made = null) {
@@ -926,18 +867,6 @@ function conquestEntry() {
 // 3. reveal: the new map grows outward from that tile in a widening circle, and the little island
 //    fades into the capital tile underneath
 const zoomSteps = { hold: 0.5, shrink: 2.2, glow: 0.7, reveal: 1.8 };   // seconds
-// run a generator a few ms per frame (after each paint), so long work never blocks an animation
-// frame; resolves when it is done
-// a step that yields 'gpu ...' handed the gpu a piece of work: the slice ends there (one per frame)
-// a step yielding 'wait' waits for the worker: the slice ends there too
-const gpuStep = (v) => typeof v === 'string' && (v.startsWith('gpu') || v === 'wait');
-async function sliced(gen, budget = 6) {
-  for (;;) {
-    const t0 = performance.now();
-    while (performance.now() - t0 < budget) { const r = gen.next(); if (r.done) return; if (gpuStep(r.value)) break; }
-    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
-  }
-}
 // bounding box of a map's tiles in grid cells (cached on the map; idle works it out at the stage's
 // start so the zoom-out doesn't loop over the whole grid in its first frame)
 function tileBox(m) {
@@ -1375,7 +1304,7 @@ $('btn-help').onclick = $('m-help').onclick = () => $('help').classList.remove('
 // automated tests (navigator.webdriver) and ?nointro skip the first-launch intro, ?intro forces it
 function playIntro() {
   track('intro');
-  return import('./intro.js?v=195').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
+  return import('./intro.js?v=196').then((m) => m.playIntro({ click: !desktop })).then(() => flagSet(flagKeys.intro));
 }
 $('m-intro').onclick = playIntro;
 {
@@ -2071,6 +2000,6 @@ renderMenuStats();
 // ?tune=1: live balance sliders; restart replays the current battle with the tuned values
 initTune(() => { if (lastStart && screen === 'battle') startBattle(...lastStart); });
 
-window.__fl = { pinBoost, get cam() { return { ...cam }; }, get zooming() { return zooming; }, skipFlood: () => floodSkip?.(), get menuView() { return mv; }, finishCampaign: () => { clearIdleBattle(); const r = idle.endCampaign(); idle.save(); return r; }, saveIdleBattle, lightObelisks, get cmap() { return getCmap(); }, cmapGo, testWin, cheats, applyCheats, tuneChanges, fogRise: () => fogRise($('idle-shop-btn')), setSpeed, skipCountdown: () => { countdown = 0; goFlash = 0; }, setCam, get nextMap() { return nextMap; }, get mapWorkerInfo() { return { failed: mapWorkerFailed, live: !!mapWorker, jobs: [...mapJobs.keys()] }; }, get tutor() { return tutor; }, endTutor, nextTutor, campaign, startSkirmish, startBattle, startExpedition, get expedition() { return expedition; }, startIdle, get idle() { return idle; }, get nextPrep() { return nextPrep; }, buyUpgrade, get battle() { return battle; }, get view() { return bv; }, cview: cv, audioState, audioFiles };
+window.__fl = { pinBoost, get cam() { return { ...cam }; }, get zooming() { return zooming; }, skipFlood: () => floodSkip?.(), get menuView() { return mv; }, finishCampaign: () => { clearIdleBattle(); const r = idle.endCampaign(); idle.save(); return r; }, saveIdleBattle, lightObelisks, get cmap() { return getCmap(); }, cmapGo, testWin, cheats, applyCheats, tuneChanges, fogRise: () => fogRise($('idle-shop-btn')), setSpeed, skipCountdown: () => { countdown = 0; goFlash = 0; }, setCam, get nextMap() { return getNextMap(); }, get mapWorkerInfo() { return workerInfo(); }, get tutor() { return tutor; }, endTutor, nextTutor, campaign, startSkirmish, startBattle, startExpedition, get expedition() { return expedition; }, startIdle, get idle() { return idle; }, get nextPrep() { return nextPrep; }, buyUpgrade, get battle() { return battle; }, get view() { return bv; }, cview: cv, audioState, audioFiles };
 initAnalytics();
 initOffline();

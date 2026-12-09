@@ -5,6 +5,7 @@ Product goals: muted, serious UI; no gameplay / balance changes unless asked. Ba
 
 ## Module map (js/)
 - `main.js`: app shell: menu, screen switching, frame loop, battle start, map prep, dev helpers, `window.__fl`.
+- `mapprep.js`: map worker glue (preloadMap, mapReady, workerPaint), `sliced` generator runner, `themeOf`.
 - `endcard.js`: end cards: stats / score / board html, `showEnd`, `endBattle`, conquest `endStage` (perk pick).
 - `config.js`: all balance numbers (rules, buildings, effects, traits, colours, themes).
 - `battle.js`: the battle simulation (segments, troops, armies, routes). No drawing, runs headless.
