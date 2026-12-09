@@ -1,7 +1,7 @@
 // battle input and camera: zoom (wheel, pinch), pan, the render-resolution boost that follows the zoom,
 // tap / drag / right-click to select and send troops. main.js hands in what it owns through initBattleInput
-import { pagePoint, pageRect } from './render.js?v=199';
-import { getCmap, cmapGo } from './campaignui.js?v=199';
+import { pagePoint, pageRect } from './render.js?v=200';
+import { getCmap, cmapGo } from './campaignui.js?v=200';
 
 const $ = (id) => document.getElementById(id);
 // main.js state and actions (battle, bv, selected, hover, drag, pct, countdown, flash, tutorial hooks ...)
@@ -136,7 +136,7 @@ const canvasHandlers = [];
 function canvasOn(type, h) { canvasHandlers.push([type, h]); $('battle-canvas').addEventListener(type, h); }
 export function bindCanvas(el) { for (const [t, h] of canvasHandlers) el.addEventListener(t, h); }
 canvasOn('pointerdown', (e) => {
-  if (!M.battle) return;
+  if (!M.battle || e.button === 2) return;   // right click is a send (below), not a gesture: else its pointerup deselects the tile
   M.bv.canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, wrapPos(e));
   if (pointers.size === 2) {

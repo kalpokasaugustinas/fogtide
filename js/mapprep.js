@@ -1,6 +1,6 @@
 // map preparation: the map worker (next stage's map + painted layers), preload / wait helpers and
 // the sliced generator runner. no dom except requestAnimationFrame; main.js owns the battle itself
-import { rules, themeNames } from './config.js?v=199';
+import { rules, themeNames } from './config.js?v=200';
 
 // next conquest map, built in a worker while the perk card is up; startBattle takes it when it
 // matches (else, or without worker support, it generates the map itself as before)

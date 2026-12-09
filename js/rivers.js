@@ -1,6 +1,6 @@
 // rivers of a MapView: footprint index (for keeping details off the water) and the drawing.
 // reads the view's map / theme / size / scale; the index is cached per size, reset by the view on setMap
-import { hexToRgb, shade, css } from './colors.js?v=199';
+import { hexToRgb, shade, css } from './colors.js?v=200';
 
 // plain functions over a view (the index is cached on the view as v.rivIdx, so views that are
 // copied or adopted carry it along)
