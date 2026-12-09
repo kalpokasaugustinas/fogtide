@@ -1,7 +1,7 @@
 // battle input and camera: zoom (wheel, pinch), pan, the render-resolution boost that follows the zoom,
 // tap / drag / right-click to select and send troops. main.js hands in what it owns through initBattleInput
-import { pagePoint, pageRect } from './render.js?v=194';
-import { getCmap, cmapGo } from './campaignui.js?v=194';
+import { pagePoint, pageRect } from './render.js?v=195';
+import { getCmap, cmapGo } from './campaignui.js?v=195';
 
 const $ = (id) => document.getElementById(id);
 // main.js state and actions (battle, bv, selected, hover, drag, pct, countdown, flash, tutorial hooks ...)

@@ -4,7 +4,8 @@ Browser strategy game (hex-less segment map, send troops, build, conquer), also 
 Product goals: muted, serious UI; no gameplay / balance changes unless asked. Balance numbers live only in `js/config.js` and `js/idle.js` (`idleCfg`).
 
 ## Module map (js/)
-- `main.js`: app shell: menu, screen switching, frame loop, battle start / end, map prep, end cards, dev helpers, `window.__fl`.
+- `main.js`: app shell: menu, screen switching, frame loop, battle start, map prep, dev helpers, `window.__fl`.
+- `endcard.js`: end cards: stats / score / board html, `showEnd`, `endBattle`, conquest `endStage` (perk pick).
 - `config.js`: all balance numbers (rules, buildings, effects, traits, colours, themes).
 - `battle.js`: the battle simulation (segments, troops, armies, routes). No drawing, runs headless.
 - `ai.js`: bot brain (`think`, personalities, `pickBuilding`).
