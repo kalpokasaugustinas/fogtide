@@ -22,6 +22,7 @@ tests = [
     "shop_anim_test.py",
     "battle_rules_test.py",
     "profile_test.py",
+    "error_catch_test.py",
     "expedition_test.py",
     "perks_routes_test.py",
     "config_sanity_test.py",
@@ -30,7 +31,7 @@ tests = [
 ]
 # fast subset for use while developing (each under about 15 s); the full run stays the gate before merging
 quick = ["resize_test.py", "shop_anim_test.py", "battle_rules_test.py", "profile_test.py",
-         "expedition_test.py", "perks_routes_test.py", "config_sanity_test.py"]
+         "expedition_test.py", "perks_routes_test.py", "config_sanity_test.py", "error_catch_test.py"]
 if "--quick" in sys.argv[1:]:
     tests = quick
 verbose = "-v" in sys.argv[1:]

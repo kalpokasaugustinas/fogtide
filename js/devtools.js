@@ -1,13 +1,13 @@
 // dev / test helpers: the test buttons (fill, win) and the window.__fl hooks that tools/*.py drive
-import { rules } from './config.js?v=198';
-import { cam, setCam, pinBoost } from './battleinput.js?v=198';
-import { campaign, cv, getCmap, cmapGo } from './campaignui.js?v=198';
-import { idle, floodSkip, getNextPrep, applyCheats, clearIdleBattle, lightObelisks, saveIdleBattle, startIdle } from './idleui.js?v=198';
-import { buyUpgrade } from './shopui.js?v=198';
-import { audioState, audioFiles } from './audio.js?v=198';
-import { cheats } from './profile.js?v=198';
-import { tuneChanges } from './tune.js?v=198';
-import { getNextMap, workerInfo } from './mapprep.js?v=198';
+import { rules } from './config.js?v=199';
+import { cam, setCam, pinBoost } from './battleinput.js?v=199';
+import { campaign, cv, getCmap, cmapGo } from './campaignui.js?v=199';
+import { idle, floodSkip, getNextPrep, applyCheats, clearIdleBattle, lightObelisks, saveIdleBattle, startIdle } from './idleui.js?v=199';
+import { buyUpgrade } from './shopui.js?v=199';
+import { audioState, audioFiles } from './audio.js?v=199';
+import { cheats } from './profile.js?v=199';
+import { tuneChanges } from './tune.js?v=199';
+import { getNextMap, workerInfo } from './mapprep.js?v=199';
 
 const $ = (id) => document.getElementById(id);
 let d = null;   // what main.js owns (getters), set by initDevTools
