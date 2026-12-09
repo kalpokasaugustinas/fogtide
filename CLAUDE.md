@@ -44,6 +44,8 @@ Product goals: muted, serious UI; no gameplay / balance changes unless asked. Ba
 
 ## Tests and tools (tools/)
 - `python tools/run_tests.py [-v]`: whole suite, pass / fail table, exit 1 on failure (about 6 min). `--quick` runs only the 8 fast tests (about 65 s) while developing; the full run is the gate before merge. Add new test scripts to its `tests` list. Each script serves the game on its own free port; screenshots go to `tools/shots/` (gitignored). `ERR_CONNECTION_REFUSED` (offline analytics) is ignored.
+- CI: `.github/workflows/tests.yml` runs the full suite on every push / pull request (ubuntu, chromium); check with `gh run list --limit 1`.
+- Perf: `python tools/perf_test.py` times the frame callback (fixed-seed big battle + idle, 600 frames) against `tools/perf_baseline.json`, fails if avg / p95 is >25% slower; `--update` rewrites the baseline (per machine, not in run_tests.py).
 - Single scripts: `python tools/<name>_test.py [shot_dir]`.
 - Refactors: `python tools/refactor_shots.py` (baseline into `tools/shots/baseline`, local only), then `python tools/refactor_shots.py --compare tools/shots/baseline` must show no real difference.
 - Balance sims: `tools/balance.py`, `tools/idle_sim.py` (see README).

@@ -164,11 +164,13 @@ python -m http.server 8000
 Open http://localhost:8000.
 
 ## Test
-Run everything (11 scripts in order, pass / fail table, total time, exit code 1 if any fails; about 6 minutes; `-v` prints full output; screenshots go to `tools/shots/`, gitignored):
+Run everything (all scripts in order, pass / fail table, total time, exit code 1 if any fails; about 6 minutes; `-v` prints full output; screenshots go to `tools/shots/`, gitignored):
 ```
 python tools/run_tests.py
 ```
-The suite: `smoke_test`, `idle_test`, `idle_economy_test`, `intro_test`, `campaign_fixes_test`, `resize_test`, `shop_anim_test`, `battle_rules_test` (send / capture / build / win rules, snapshot round trip), `profile_test` (idle save / load, buying, payouts, migration, world campaign), `expedition_test` (stages, perks, scoring, run save, mapgen determinism) and `perks_routes_test` (perk mods, relics, routes, reserve flow, archers). `ERR_CONNECTION_REFUSED` in the output is the offline analytics call and is ignored.
+The suite: `smoke_test`, `idle_test`, `idle_economy_test`, `intro_test`, `campaign_fixes_test`, `resize_test`, `shop_anim_test`, `battle_rules_test` (send / capture / build / win rules, snapshot round trip), `profile_test` (idle save / load, buying, payouts, migration, world campaign), `expedition_test` (stages, perks, scoring, run save, mapgen determinism) and `perks_routes_test` (perk mods, relics, routes, reserve flow, archers). `ERR_CONNECTION_REFUSED` in the output is the offline analytics call and is ignored. Also in the suite: `config_sanity_test`, `save_compat_test`, `packaging_test`, `error_catch_test`, `right_click_test`.
+
+Quick tier while developing (8 fast tests, about 65 s): `python tools/run_tests.py --quick`. CI (`.github/workflows/tests.yml`) runs the full suite on every push and pull request. Performance: `python tools/perf_test.py` measures frame cost of a fixed-seed big battle and an idle run against `tools/perf_baseline.json` (fails if >25% slower; `--update` rewrites the baseline for this machine).
 
 Refactor check (screenshots of 6 screens: menu, skirmish after fixed ticks, campaign map, idle run, idle shop, end card; seeded, animations frozen):
 ```

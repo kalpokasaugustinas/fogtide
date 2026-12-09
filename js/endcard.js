@@ -1,13 +1,13 @@
 // end cards: stats / score / board html, the shared card chrome (stars, count-up numbers), battle end
 // (quick, campaign, tutorial) and conquest stage end (perk pick). state comes from main.js through initEndCard
-import { rules, buildings } from './config.js?v=200';
-import { fmtBig } from './idle.js?v=200';
-import { Expedition, stages } from './expedition.js?v=200';
-import { track } from './analytics.js?v=200';
-import { sfx, setTrack } from './audio.js?v=200';
-import { campaign, setPicked } from './campaignui.js?v=200';
-import { autoAdvance, endIdleStage } from './idleui.js?v=200';
-import { addQuickWin } from './profile.js?v=200';
+import { rules, buildings } from './config.js?v=201';
+import { fmtBig } from './idle.js?v=201';
+import { Expedition, stages } from './expedition.js?v=201';
+import { track } from './analytics.js?v=201';
+import { sfx, setTrack } from './audio.js?v=201';
+import { campaign, setPicked } from './campaignui.js?v=201';
+import { autoAdvance, endIdleStage } from './idleui.js?v=201';
+import { addQuickWin } from './profile.js?v=201';
 
 const $ = (id) => document.getElementById(id);
 let d = null;
